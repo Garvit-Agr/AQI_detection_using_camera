@@ -1,9 +1,9 @@
-# Project Title
+# Evaluation of AQI Estimation Algorithms
 
 ### Team Details
-- Team Number: <Enter team number>
-- Team Name: <Enter team name>
-- Course/Module: <Enter course name>
+- Team Number: 8
+- Team Name: PrimeTeam
+- Course/Module: Embedded Systems Workshop (ESW)
 
 ---
 
