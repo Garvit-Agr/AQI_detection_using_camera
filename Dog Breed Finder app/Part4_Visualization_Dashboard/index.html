@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 1s ease-out;
+        }
+        h1 {
+            font-size: 3em;
+            margin: 0;
+            background: -webkit-linear-gradient(#00f2fe, #4facfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            font-size: 1.2em;
+            color: #a0c4ff;
+            margin-top: 5px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            animation: fadeIn 1.2s ease-out;
+        }
+        .img-container img {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stat-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .stat-val {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #4facfe;
+        }
+        .stat-lbl {
+            font-size: 0.9em;
+            color: #b0bec5;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+        .explainer {
+            font-size: 1.1em;
+            color: #cfd8dc;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            background: rgba(0,0,0,0.25);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #4facfe;
+        }
+        .pred-item {
+            margin-bottom: 20px;
+        }
+        .pred-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 1.2em;
+        }
+        .bar-bg {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            height: 14px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            background: linear-gradient(90deg, #00f2fe, #4facfe);
+            height: 100%;
+            border-radius: 10px;
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AI Vision Demo</h1>
+            <div class="subtitle">Qualcomm AI Development Kit (QIDK)</div>
+        </div>
+
+        <div class="glass-card">
+            <div class="explainer">
+                <b>What is happening?</b> The QIDK board took this image, downscaled it to 224x224, and fed the pixels through a <b>ResNet-18 Convolutional Neural Network</b>. The model extracted visual patterns across 18 deep layers to predict what is in the picture out of 1,000 possible categories.
+            </div>
+            <div class="img-container">
+                <img src="test.jpg" alt="Input Image">
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-val">Snapdragon CPU</div>
+                    <div class="stat-lbl">Execution Hardware</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val">343 ms</div>
+                    <div class="stat-lbl">Total Pipeline Latency</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h2 style="margin-top: 0; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 10px; color: #fff;">Classification Results</h2>
+            <div class="explainer">
+                The network outputs raw mathematical scores (logits) for all 1,000 categories. The code below converts these scores into <b>Confidence Percentages</b> using a mathematical function called Softmax, representing how certain the AI is about its top predictions.
+            </div>
+
+            <div class="pred-item">
+                <div class="pred-header">
+                    <span>1. Samoyed</span>
+                    <span style="color: #4facfe; font-weight: bold;">31.8%</span>
+                </div>
+                <div class="bar-bg">
+                    <div class="bar-fill" id="bar-0"></div>
+                </div>
+            </div>
+    
+            <div class="pred-item">
+                <div class="pred-header">
+                    <span>2. West Highland White Terrier</span>
+                    <span style="color: #4facfe; font-weight: bold;">22.3%</span>
+                </div>
+                <div class="bar-bg">
+                    <div class="bar-fill" id="bar-1"></div>
+                </div>
+            </div>
+    
+            <div class="pred-item">
+                <div class="pred-header">
+                    <span>3. Toy Poodle</span>
+                    <span style="color: #4facfe; font-weight: bold;">14.1%</span>
+                </div>
+                <div class="bar-bg">
+                    <div class="bar-fill" id="bar-2"></div>
+                </div>
+            </div>
+    
+            <div class="pred-item">
+                <div class="pred-header">
+                    <span>4. Wire Fox Terrier</span>
+                    <span style="color: #4facfe; font-weight: bold;">5.0%</span>
+                </div>
+                <div class="bar-bg">
+                    <div class="bar-fill" id="bar-3"></div>
+                </div>
+            </div>
+    
+            <div class="pred-item">
+                <div class="pred-header">
+                    <span>5. Hen</span>
+                    <span style="color: #4facfe; font-weight: bold;">4.4%</span>
+                </div>
+                <div class="bar-bg">
+                    <div class="bar-fill" id="bar-4"></div>
+                </div>
+            </div>
+    
+        </div>
+    </div>
+    <script>
+        // Trigger animations immediately after load
+        window.onload = function() {
+            document.getElementById('bar-0').style.width = '31.755308151245117%';
+            document.getElementById('bar-1').style.width = '22.317882537841797%';
+            document.getElementById('bar-2').style.width = '14.107346534729004%';
+            document.getElementById('bar-3').style.width = '5.031717777252197%';
+            document.getElementById('bar-4').style.width = '4.376015663146973%';
+
+        };
+    </script>
+</body>
+</html>

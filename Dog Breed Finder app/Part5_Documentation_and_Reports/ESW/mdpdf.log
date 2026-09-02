@@ -1,0 +1,749 @@
+    INFO: 2026-08-10 21:57:52,127:               log.py:   20: Logging to /home/dell/ESW/mdpdf.log
+   DEBUG: 2026-08-10 21:57:52,127:               cli.py:  103: /home/dell/ESW/QIDK_GitHub_Reference.md
+    INFO: 2026-08-10 21:57:52,127:         converter.py:   14: /home/dell/ESW/QIDK_GitHub_Reference.md
+   DEBUG: 2026-08-10 21:57:52,142:      pdf_renderer.py:  470: printSegment: Qualcomm Innovators Development Kit (QIDK) — GitHub Repository
+   DEBUG: 2026-08-10 21:57:52,158:      pdf_renderer.py:  470: printSegment: Reference
+   DEBUG: 2026-08-10 21:57:52,160:      pdf_renderer.py:  470: printSegment: Source:
+   DEBUG: 2026-08-10 21:57:52,163:      pdf_renderer.py:  470: printSegment:  https://github.com/qualcomm/qidk
+   DEBUG: 2026-08-10 21:57:52,166:      pdf_renderer.py:  470: printSegment: Documentation:
+   DEBUG: 2026-08-10 21:57:52,168:      pdf_renderer.py:  470: printSegment:  https://qualcomm.github.io/qidk
+   DEBUG: 2026-08-10 21:57:52,169:      pdf_renderer.py:  470: printSegment: Prepared for:
+   DEBUG: 2026-08-10 21:57:52,170:      pdf_renderer.py:  470: printSegment:  ESW Project 12 — Evaluation of AQI Estimation Algorithms
+   DEBUG: 2026-08-10 21:57:52,184:      pdf_renderer.py:  470: printSegment: Date:
+   DEBUG: 2026-08-10 21:57:52,185:      pdf_renderer.py:  470: printSegment:  August 2026
+   DEBUG: 2026-08-10 21:57:52,186:      pdf_renderer.py:  470: printSegment: 1. What is QIDK?
+   DEBUG: 2026-08-10 21:57:52,192:      pdf_renderer.py:  470: printSegment: The Qualcomm Innovators Development Kit (QIDK) is a hardware+software platform that provides sample
+   DEBUG: 2026-08-10 21:57:52,193:      pdf_renderer.py:  470: printSegment: applications to demonstrate the capability of 
+   DEBUG: 2026-08-10 21:57:52,194:      pdf_renderer.py:  470: printSegment: Hardware Accelerators for AI
+   DEBUG: 2026-08-10 21:57:52,195:      pdf_renderer.py:  470: printSegment:  and the 
+   DEBUG: 2026-08-10 21:57:52,196:      pdf_renderer.py:  470: printSegment: Software AI stack
+   DEBUG: 2026-08-10 21:57:52,205:      pdf_renderer.py:  470: printSegment:  on
+   DEBUG: 2026-08-10 21:57:52,210:      pdf_renderer.py:  470: printSegment: Snapdragon mobile platforms. It empowers developers to build, test, and scale applications ranging from on-device
+   DEBUG: 2026-08-10 21:57:52,211:      pdf_renderer.py:  470: printSegment: AI workloads to low-level system exploration.
+   DEBUG: 2026-08-10 21:57:52,213:      pdf_renderer.py:  470: printSegment: Key Highlights
+   DEBUG: 2026-08-10 21:57:52,214:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,215:      pdf_renderer.py:  470: printSegment: Rapid transition from idea to prototype across Snapdragon-powered devices
+   DEBUG: 2026-08-10 21:57:52,217:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,218:      pdf_renderer.py:  470: printSegment: Edge AI development with 
+   DEBUG: 2026-08-10 21:57:52,219:      pdf_renderer.py:  470: printSegment: CPU, GPU, and NPU
+   DEBUG: 2026-08-10 21:57:52,220:      pdf_renderer.py:  470: printSegment:  support
+   DEBUG: 2026-08-10 21:57:52,221:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,229:      pdf_renderer.py:  470: printSegment: Hardware Expansion Cards: Camera Card (rear-facing sensor), Sensor Card (pressure, hall,
+   DEBUG: 2026-08-10 21:57:52,231:      pdf_renderer.py:  470: printSegment: proximity, magnetometer, accelerometer, gyroscope), Display Card (FHD+ LCD), Audio 
+   DEBUG: 2026-08-10 21:57:52,232:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,233:      pdf_renderer.py:  470: printSegment: 
+   DEBUG: 2026-08-10 21:57:52,233:      pdf_renderer.py:  470: printSegment: Controls
+   DEBUG: 2026-08-10 21:57:52,234:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,236:      pdf_renderer.py:  470: printSegment: On-device deployment of modern AI models including CNNs, Transformers, LLMs, and diffusion
+   DEBUG: 2026-08-10 21:57:52,237:      pdf_renderer.py:  470: printSegment: models
+   DEBUG: 2026-08-10 21:57:52,238:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,240:      pdf_renderer.py:  470: printSegment: Easy onboarding of pre-optimized models from Qualcomm AI Hub
+   DEBUG: 2026-08-10 21:57:52,241:      pdf_renderer.py:  470: printSegment: Supported Platforms (Verified)
+   DEBUG: 2026-08-10 21:57:52,242:      pdf_renderer.py:  470: printSegment: | Platform | Status |
+   DEBUG: 2026-08-10 21:57:52,243:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,244:      pdf_renderer.py:  470: printSegment: |----------|--------|
+   DEBUG: 2026-08-10 21:57:52,245:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,246:      pdf_renderer.py:  470: printSegment: | Snapdragon 8 Gen 2 | ✅ Verified |
+   DEBUG: 2026-08-10 21:57:52,262:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,263:      pdf_renderer.py:  470: printSegment: | Snapdragon 8 Gen 3 | ✅ Verified |
+   DEBUG: 2026-08-10 21:57:52,264:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,266:      pdf_renderer.py:  470: printSegment: | Snapdragon 8
+   DEBUG: 2026-08-10 21:57:52,267:      pdf_renderer.py:  470: printSegment: Elite | ✅ Verified |
+   DEBUG: 2026-08-10 21:57:52,268:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,269:      pdf_renderer.py:  470: printSegment: | Snapdragon 8 Elite Gen 5 | ✅ Verified |
+   DEBUG: 2026-08-10 21:57:52,271:      pdf_renderer.py:  470: printSegment: Operating System:
+   DEBUG: 2026-08-10 21:57:52,272:      pdf_renderer.py:  470: printSegment:  Android only (Linux is the host for development)
+   DEBUG: 2026-08-10 21:57:52,274:      pdf_renderer.py:  470: printSegment: 2. Snapdragon SoC Architecture
+   DEBUG: 2026-08-10 21:57:52,275:      pdf_renderer.py:  470: printSegment: The Snapdragon processor is a 
+   DEBUG: 2026-08-10 21:57:52,277:      pdf_renderer.py:  470: printSegment: heterogeneous SoC
+   DEBUG: 2026-08-10 21:57:52,280:      pdf_renderer.py:  470: printSegment:  where CPU, GPU, NPU, ISP, and connectivity are tightly
+   DEBUG: 2026-08-10 21:57:52,281:      pdf_renderer.py:  470: printSegment: coupled through high-bandwidth interconnects.
+   DEBUG: 2026-08-10 21:57:52,282:      pdf_renderer.py:  470: printSegment: 2.1 Qualcomm Oryon CPU
+   DEBUG: 2026-08-10 21:57:52,283:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,285:      pdf_renderer.py:  470: printSegment: Role:
+   DEBUG: 2026-08-10 21:57:52,286:      pdf_renderer.py:  470: printSegment:  General-purpose processing 
+   DEBUG: 2026-08-10 21:57:52,287:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,288:      pdf_renderer.py:  470: printSegment:  system control
+   DEBUG: 2026-08-10 21:57:52,289:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,292:      pdf_renderer.py:  470: printSegment: Handles: Android framework/apps, system scheduling/OS control, control logic for camera, AI,
+   DEBUG: 2026-08-10 21:57:52,293:      pdf_renderer.py:  470: printSegment: graphics pipelines
+   DEBUG: 2026-08-10 21:57:52,294:      pdf_renderer.py:  470: printSegment: 2.2 Qualcomm Adreno GPU
+   DEBUG: 2026-08-10 21:57:52,295:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,297:      pdf_renderer.py:  470: printSegment: Role:
+   DEBUG: 2026-08-10 21:57:52,298:      pdf_renderer.py:  470: printSegment:  Graphics rendering 
+   DEBUG: 2026-08-10 21:57:52,299:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,300:      pdf_renderer.py:  470: printSegment:  parallel compute
+   DEBUG: 2026-08-10 21:57:52,301:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,305:      pdf_renderer.py:  470: printSegment: Handles: UI rendering, mobile gaming (Vulkan, OpenGL ES), GPU compute workloads,
+   DEBUG: 2026-08-10 21:57:52,306:      pdf_renderer.py:  470: printSegment: hardware-accelerated ray tracing
+   DEBUG: 2026-08-10 21:57:52,308:      pdf_renderer.py:  470: printSegment: 2.3 Qualcomm Hexagon NPU ⭐ (Most Important for Project)
+   DEBUG: 2026-08-10 21:57:52,325:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,327:      pdf_renderer.py:  470: printSegment: Role:
+   DEBUG: 2026-08-10 21:57:52,328:      pdf_renderer.py:  470: printSegment:  AI 
+   DEBUG: 2026-08-10 21:57:52,329:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,330:      pdf_renderer.py:  470: printSegment:  Machine Learning acceleration
+   DEBUG: 2026-08-10 21:57:52,331:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,334:      pdf_renderer.py:  470: printSegment: Optimized for: Neural network inference, on-device generative AI, computer vision, speech
+   DEBUG: 2026-08-10 21:57:52,335:      pdf_renderer.py:  470: printSegment: processing, sensor-driven AI
+   DEBUG: 2026-08-10 21:57:52,336:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,337:      pdf_renderer.py:  470: printSegment: Architecture:
+   DEBUG: 2026-08-10 21:57:52,338:      pdf_renderer.py:  470: printSegment:  Combines tensor, vector, and scalar accelerators in a fused architecture
+   DEBUG: 2026-08-10 21:57:52,339:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,340:      pdf_renderer.py:  470: printSegment: Key Advantage:
+   DEBUG: 2026-08-10 21:57:52,341:      pdf_renderer.py:  470: printSegment:  Efficient execution of AI models with 
+   DEBUG: 2026-08-10 21:57:52,342:      pdf_renderer.py:  470: printSegment: lower power consumption
+   DEBUG: 2026-08-10 21:57:52,344:      pdf_renderer.py:  470: printSegment:  compared to
+   DEBUG: 2026-08-10 21:57:52,344:      pdf_renderer.py:  470: printSegment: CPU or GPU execution
+   DEBUG: 2026-08-10 21:57:52,345:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,347:      pdf_renderer.py:  470: printSegment: Project Relevance:
+   DEBUG: 2026-08-10 21:57:52,348:      pdf_renderer.py:  470: printSegment:  This is where your CNN and ViT models will execute for maximum
+   DEBUG: 2026-08-10 21:57:52,349:      pdf_renderer.py:  470: printSegment: performance
+   DEBUG: 2026-08-10 21:57:52,351:      pdf_renderer.py:  470: printSegment: 2.4 Qualcomm Spectra ISP
+   DEBUG: 2026-08-10 21:57:52,352:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,352:      pdf_renderer.py:  470: printSegment: Role:
+   DEBUG: 2026-08-10 21:57:52,353:      pdf_renderer.py:  470: printSegment:  Camera 
+   DEBUG: 2026-08-10 21:57:52,354:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,355:      pdf_renderer.py:  470: printSegment:  Imaging Processing
+   DEBUG: 2026-08-10 21:57:52,356:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,361:      pdf_renderer.py:  470: printSegment: Handles: Demosaicing, noise reduction, auto exposure/white balance/focus, multi-frame HDR, night
+   DEBUG: 2026-08-10 21:57:52,362:      pdf_renderer.py:  470: printSegment: vision, AI-assisted image enhancement (via Hexagon)
+   DEBUG: 2026-08-10 21:57:52,363:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,364:      pdf_renderer.py:  470: printSegment: Project Relevance:
+   DEBUG: 2026-08-10 21:57:52,365:      pdf_renderer.py:  470: printSegment:  Processes camera images before your AQI model receives them
+   DEBUG: 2026-08-10 21:57:52,367:      pdf_renderer.py:  470: printSegment: 2.5 Qualcomm Sensing Hub
+   DEBUG: 2026-08-10 21:57:52,368:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,368:      pdf_renderer.py:  470: printSegment: Role:
+   DEBUG: 2026-08-10 21:57:52,370:      pdf_renderer.py:  470: printSegment:  Low-power always-on contextual awareness 
+   DEBUG: 2026-08-10 21:57:52,371:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,372:      pdf_renderer.py:  470: printSegment:  sensor processing
+   DEBUG: 2026-08-10 21:57:52,372:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,374:      pdf_renderer.py:  470: printSegment: Handles: Always-on sensor algorithms, audio processing, Always-Sensing Camera (ASC)
+   DEBUG: 2026-08-10 21:57:52,375:      pdf_renderer.py:  470: printSegment: workloads
+   DEBUG: 2026-08-10 21:57:52,376:      pdf_renderer.py:  470: printSegment: 2.6 Connectivity Subsystem
+   DEBUG: 2026-08-10 21:57:52,377:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,379:      pdf_renderer.py:  470: printSegment: Cellular (5G modem), Wi-Fi, Bluetooth, Ultra-Wideband (UWB)
+   DEBUG: 2026-08-10 21:57:52,381:      pdf_renderer.py:  470: printSegment: 3. Qualcomm AI Software Ecosystem
+   DEBUG: 2026-08-10 21:57:52,382:      pdf_renderer.py:  470: printSegment: The AI software stack has two primary ecosystems:
+   DEBUG: 2026-08-10 21:57:52,383:      pdf_renderer.py:  470: printSegment: 3.1 QAIRT (Qualcomm AI Runtime)
+   DEBUG: 2026-08-10 21:57:52,390:      pdf_renderer.py:  470: printSegment: The on-device execution software (C++/Java APIs) that runs neural networks on Snapdragon. It abstracts CPU,
+   DEBUG: 2026-08-10 21:57:52,391:      pdf_renderer.py:  470: printSegment: GPU, and NPU hardware complexities. QAIRT provides 
+   DEBUG: 2026-08-10 21:57:52,393:      pdf_renderer.py:  470: printSegment: three deployment paths
+   DEBUG: 2026-08-10 21:57:52,394:      pdf_renderer.py:  470: printSegment: :
+   DEBUG: 2026-08-10 21:57:52,395:      pdf_renderer.py:  470: printSegment: SNPE (Snapdragon Neural Processing Engine)
+   DEBUG: 2026-08-10 21:57:52,396:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,397:      pdf_renderer.py:  470: printSegment: Purpose:
+   DEBUG: 2026-08-10 21:57:52,398:      pdf_renderer.py:  470: printSegment:  Highly abstracted, user-friendly interface for DL workloads
+   DEBUG: 2026-08-10 21:57:52,400:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,401:      pdf_renderer.py:  470: printSegment: When to use:
+   DEBUG: 2026-08-10 21:57:52,402:      pdf_renderer.py:  470: printSegment:  Fast integration of standard vision/audio classifiers
+   DEBUG: 2026-08-10 21:57:52,403:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,405:      pdf_renderer.py:  470: printSegment: Format:
+   DEBUG: 2026-08-10 21:57:52,406:      pdf_renderer.py:  470: printSegment:  Uses unified 
+   DEBUG: 2026-08-10 21:57:52,407:      pdf_renderer.py:  470: printSegment: .dlc
+   DEBUG: 2026-08-10 21:57:52,409:      pdf_renderer.py:  470: printSegment:  format
+   DEBUG: 2026-08-10 21:57:52,411:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,412:      pdf_renderer.py:  470: printSegment: Key Advantage:
+   DEBUG: 2026-08-10 21:57:52,414:      pdf_renderer.py:  470: printSegment:  Requires significantly less low-level tuning
+   DEBUG: 2026-08-10 21:57:52,415:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,416:      pdf_renderer.py:  470: printSegment: Project Relevance:
+   DEBUG: 2026-08-10 21:57:52,417:      pdf_renderer.py:  470: printSegment:  ⭐⭐ 
+   DEBUG: 2026-08-10 21:57:52,436:      pdf_renderer.py:  470: printSegment: PRIMARY path
+   DEBUG: 2026-08-10 21:57:52,438:      pdf_renderer.py:  470: printSegment:  — Use SNPE for your CNN and ViT model deployment
+   DEBUG: 2026-08-10 21:57:52,440:      pdf_renderer.py:  470: printSegment: QNN (Qualcomm Neural Network)
+   DEBUG: 2026-08-10 21:57:52,441:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,442:      pdf_renderer.py:  470: printSegment: Purpose:
+   DEBUG: 2026-08-10 21:57:52,444:      pdf_renderer.py:  470: printSegment:  Explicit, direct control over hardware (especially Hexagon HTP)
+   DEBUG: 2026-08-10 21:57:52,445:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,446:      pdf_renderer.py:  470: printSegment: When to use:
+   DEBUG: 2026-08-10 21:57:52,448:      pdf_renderer.py:  470: printSegment:  Maximum performance, custom ops, multi-context execution, deep layer-by-layer
+   DEBUG: 2026-08-10 21:57:52,449:      pdf_renderer.py:  470: printSegment: profiling
+   DEBUG: 2026-08-10 21:57:52,451:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,452:      pdf_renderer.py:  470: printSegment: Project Relevance:
+   DEBUG: 2026-08-10 21:57:52,453:      pdf_renderer.py:  470: printSegment:  ⭐ Use if SNPE doesn
+   DEBUG: 2026-08-10 21:57:52,454:      pdf_renderer.py:  470: printSegment: '
+   DEBUG: 2026-08-10 21:57:52,455:      pdf_renderer.py:  470: printSegment: t meet performance requirements
+   DEBUG: 2026-08-10 21:57:52,457:      pdf_renderer.py:  470: printSegment: Genie (Generative AI Inference Engine)
+   DEBUG: 2026-08-10 21:57:52,458:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,459:      pdf_renderer.py:  470: printSegment: Purpose:
+   DEBUG: 2026-08-10 21:57:52,460:      pdf_renderer.py:  470: printSegment:  Specialized runtime for LLMs and Generative AI
+   DEBUG: 2026-08-10 21:57:52,462:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,462:      pdf_renderer.py:  470: printSegment: When to use:
+   DEBUG: 2026-08-10 21:57:52,464:      pdf_renderer.py:  470: printSegment:  Text-generation and chat applications
+   DEBUG: 2026-08-10 21:57:52,464:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,465:      pdf_renderer.py:  470: printSegment: Project Relevance:
+   DEBUG: 2026-08-10 21:57:52,466:      pdf_renderer.py:  470: printSegment:  Not directly relevant to AQI estimation
+   DEBUG: 2026-08-10 21:57:52,467:      pdf_renderer.py:  470: printSegment: 3.2 AIMET (AI Model Efficiency Toolkit) ⭐⭐
+   DEBUG: 2026-08-10 21:57:52,468:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,469:      pdf_renderer.py:  470: printSegment: Purpose:
+   DEBUG: 2026-08-10 21:57:52,470:      pdf_renderer.py:  470: printSegment:  Open-source model optimization library for PyTorch/TensorFlow
+   DEBUG: 2026-08-10 21:57:52,471:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,472:      pdf_renderer.py:  470: printSegment: Key Challenge It Solves:
+   DEBUG: 2026-08-10 21:57:52,475:      pdf_renderer.py:  470: printSegment:  Converting FP32 → INT8 often causes significant accuracy degradation.
+   DEBUG: 2026-08-10 21:57:52,476:      pdf_renderer.py:  470: printSegment: AIMET recovers this accuracy.
+   DEBUG: 2026-08-10 21:57:52,477:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,478:      pdf_renderer.py:  470: printSegment: Capabilities:
+   DEBUG: 2026-08-10 21:57:52,479:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,480:      pdf_renderer.py:  470: printSegment: Restores accuracy lost during post-training quantization (PTQ)
+   DEBUG: 2026-08-10 21:57:52,481:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,482:      pdf_renderer.py:  470: printSegment: Quantization-Aware Training (QAT)
+   DEBUG: 2026-08-10 21:57:52,483:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,484:      pdf_renderer.py:  470: printSegment: AdaRound and Cross-Layer Equalization (CLE)
+   DEBUG: 2026-08-10 21:57:52,485:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,486:      pdf_renderer.py:  470: printSegment: Layer sensitivity analysis to identify safely quantizable layers
+   DEBUG: 2026-08-10 21:57:52,487:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,488:      pdf_renderer.py:  470: printSegment: Mixed-precision strategies (keep sensitive layers in FP16, rest in INT8)
+   DEBUG: 2026-08-10 21:57:52,489:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,490:      pdf_renderer.py:  470: printSegment: Documentation:
+   DEBUG: 2026-08-10 21:57:52,492:      pdf_renderer.py:  470: printSegment:  https://quic.github.io/aimet-pages/releases/latest/overview/index.html
+   DEBUG: 2026-08-10 21:57:52,492:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,493:      pdf_renderer.py:  470: printSegment: GitHub:
+   DEBUG: 2026-08-10 21:57:52,494:      pdf_renderer.py:  470: printSegment:  https://github.com/quic/aimet
+   DEBUG: 2026-08-10 21:57:52,495:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,496:      pdf_renderer.py:  470: printSegment: Project Relevance:
+   DEBUG: 2026-08-10 21:57:52,497:      pdf_renderer.py:  470: printSegment:  ⭐⭐ 
+   DEBUG: 2026-08-10 21:57:52,498:      pdf_renderer.py:  470: printSegment: CRITICAL
+   DEBUG: 2026-08-10 21:57:52,502:      pdf_renderer.py:  470: printSegment:  for Week 6 quantization — especially for Transformer attention
+   DEBUG: 2026-08-10 21:57:52,504:      pdf_renderer.py:  470: printSegment: layers which are notoriously hard to quantize
+   DEBUG: 2026-08-10 21:57:52,506:      pdf_renderer.py:  470: printSegment: 4. Software Components 
+   DEBUG: 2026-08-10 21:57:52,507:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,508:      pdf_renderer.py:  470: printSegment:  Dependencies
+   DEBUG: 2026-08-10 21:57:52,509:      pdf_renderer.py:  470: printSegment: The QIDK repository uses these components:
+   DEBUG: 2026-08-10 21:57:52,510:      pdf_renderer.py:  470: printSegment: | Component | Description | Download/Link |
+   DEBUG: 2026-08-10 21:57:52,511:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,512:      pdf_renderer.py:  470: printSegment: |-----------|-------------|---------------|
+   DEBUG: 2026-08-10 21:57:52,513:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,514:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:52,515:      pdf_renderer.py:  470: printSegment: QAIRT SDK v2.47.0
+   DEBUG: 2026-08-10 21:57:52,518:      pdf_renderer.py:  470: printSegment:  | Includes
+   DEBUG: 2026-08-10 21:57:52,519:      pdf_renderer.py:  470: printSegment: SNPE + QNN + AI Engine Direct | 
+   DEBUG: 2026-08-10 21:57:52,520:      pdf_renderer.py:  470: printSegment: Download
+   DEBUG: 2026-08-10 21:57:52,521:      pdf_renderer.py:  470: printSegment:  |
+   DEBUG: 2026-08-10 21:57:52,522:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,523:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:52,524:      pdf_renderer.py:  470: printSegment: AIMET
+   DEBUG: 2026-08-10 21:57:52,526:      pdf_renderer.py:  470: printSegment:  | Model optimization toolkit |
+   DEBUG: 2026-08-10 21:57:52,527:      pdf_renderer.py:  470: printSegment: https://github.com/quic/aimet |
+   DEBUG: 2026-08-10 21:57:52,528:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,529:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:52,530:      pdf_renderer.py:  470: printSegment: AIMET Model Zoo
+   DEBUG: 2026-08-10 21:57:52,532:      pdf_renderer.py:  470: printSegment:  | Pre-optimized model collection |
+   DEBUG: 2026-08-10 21:57:52,533:      pdf_renderer.py:  470: printSegment: https://github.com/quic/aimet-model-zoo |
+   DEBUG: 2026-08-10 21:57:52,534:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,535:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:52,537:      pdf_renderer.py:  470: printSegment: Android Studio
+   DEBUG: 2026-08-10 21:57:52,539:      pdf_renderer.py:  470: printSegment:  | IDE for building Android apps | Panda 4 Version
+   DEBUG: 2026-08-10 21:57:52,540:      pdf_renderer.py:  470: printSegment: 2025.3.4 recommended |
+   DEBUG: 2026-08-10 21:57:52,541:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,542:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:52,543:      pdf_renderer.py:  470: printSegment: Android NDK r26c
+   DEBUG: 2026-08-10 21:57:52,545:      pdf_renderer.py:  470: printSegment:  | Native Development Kit | Auto-installed via Docker |
+   DEBUG: 2026-08-10 21:57:52,547:      pdf_renderer.py:  470: printSegment: 5. Model Onboarding Workflow (7 Steps)
+   DEBUG: 2026-08-10 21:57:52,549:      pdf_renderer.py:  470: printSegment: This is the complete pipeline for taking a PyTorch model to optimized on-device execution:
+   DEBUG: 2026-08-10 21:57:52,551:      pdf_renderer.py:  470: printSegment: Step 1: Architecture Feasibility 
+   DEBUG: 2026-08-10 21:57:52,552:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,553:      pdf_renderer.py:  470: printSegment:  Model Selection
+   DEBUG: 2026-08-10 21:57:52,554:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,556:      pdf_renderer.py:  470: printSegment: Verify model architecture compatibility with Hexagon HTP
+   DEBUG: 2026-08-10 21:57:52,557:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,559:      pdf_renderer.py:  470: printSegment: Check for unsupported operators, memory limits (VTCM), activation growth
+   DEBUG: 2026-08-10 21:57:52,560:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,561:      pdf_renderer.py:  470: printSegment: Tools:
+   DEBUG: 2026-08-10 21:57:52,562:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,563:      pdf_renderer.py:  470: printSegment: qnn-architecture-checker
+   DEBUG: 2026-08-10 21:57:52,565:      pdf_renderer.py:  470: printSegment: , 
+   DEBUG: 2026-08-10 21:57:52,567:      pdf_renderer.py:  470: printSegment: aimet_torch.architecture_checker
+   DEBUG: 2026-08-10 21:57:52,568:      pdf_renderer.py:  470: printSegment: , 
+   DEBUG: 2026-08-10 21:57:52,569:      pdf_renderer.py:  470: printSegment: snpe-platform-validator
+   DEBUG: 2026-08-10 21:57:52,571:      pdf_renderer.py:  470: printSegment: Step 2: Model Conversion 
+   DEBUG: 2026-08-10 21:57:52,572:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,573:      pdf_renderer.py:  470: printSegment:  Custom Op Enablement
+   DEBUG: 2026-08-10 21:57:52,574:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,576:      pdf_renderer.py:  470: printSegment: Translate PyTorch/ONNX models to Qualcomm format
+   DEBUG: 2026-08-10 21:57:52,577:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,579:      pdf_renderer.py:  470: printSegment: Handle unsupported layers via User Defined Operations (UDOs) or layer replacement
+   DEBUG: 2026-08-10 21:57:52,582:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,584:      pdf_renderer.py:  470: printSegment: Tools:
+   DEBUG: 2026-08-10 21:57:52,585:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,586:      pdf_renderer.py:  470: printSegment: qnn-<fw>-converter
+   DEBUG: 2026-08-10 21:57:52,588:      pdf_renderer.py:  470: printSegment:  (for QNN artifacts)
+   DEBUG: 2026-08-10 21:57:52,589:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,590:      pdf_renderer.py:  470: printSegment: snpe-<fw>-to-dlc
+   DEBUG: 2026-08-10 21:57:52,591:      pdf_renderer.py:  470: printSegment:  (for SNPE .dlc format) ← 
+   DEBUG: 2026-08-10 21:57:52,592:      pdf_renderer.py:  470: printSegment: Your primary tool
+   DEBUG: 2026-08-10 21:57:52,593:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,594:      pdf_renderer.py:  470: printSegment: qnn-op-package-generator
+   DEBUG: 2026-08-10 21:57:52,595:      pdf_renderer.py:  470: printSegment:  / 
+   DEBUG: 2026-08-10 21:57:52,596:      pdf_renderer.py:  470: printSegment: snpe-udo-package-generator
+   DEBUG: 2026-08-10 21:57:52,597:      pdf_renderer.py:  470: printSegment:  (for
+   DEBUG: 2026-08-10 21:57:52,597:      pdf_renderer.py:  470: printSegment: custom ops)
+   DEBUG: 2026-08-10 21:57:52,598:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,599:      pdf_renderer.py:  470: printSegment: QIDK Examples:
+   DEBUG: 2026-08-10 21:57:52,600:      pdf_renderer.py:  470: printSegment:  UDO example, Layer replacement example
+   DEBUG: 2026-08-10 21:57:52,601:      pdf_renderer.py:  470: printSegment: Step 3: Quantization, Accuracy Analysis 
+   DEBUG: 2026-08-10 21:57:52,603:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,603:      pdf_renderer.py:  470: printSegment:  Recovery
+   DEBUG: 2026-08-10 21:57:52,604:      pdf_renderer.py:  470: printSegment: This step has 
+   DEBUG: 2026-08-10 21:57:52,605:      pdf_renderer.py:  470: printSegment: 5 progressive stages:
+   DEBUG: 2026-08-10 21:57:52,606:      pdf_renderer.py:  470: printSegment: Stage 1 — Float Baseline Validation
+   DEBUG: 2026-08-10 21:57:52,632:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,634:      pdf_renderer.py:  470: printSegment: Run unquantized model on CPU to ensure conversion didn
+   DEBUG: 2026-08-10 21:57:52,635:      pdf_renderer.py:  470: printSegment: '
+   DEBUG: 2026-08-10 21:57:52,636:      pdf_renderer.py:  470: printSegment: t break the graph
+   DEBUG: 2026-08-10 21:57:52,637:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,638:      pdf_renderer.py:  470: printSegment: Tools: 
+   DEBUG: 2026-08-10 21:57:52,639:      pdf_renderer.py:  470: printSegment: snpe-net-run
+   DEBUG: 2026-08-10 21:57:52,640:      pdf_renderer.py:  470: printSegment: , 
+   DEBUG: 2026-08-10 21:57:52,641:      pdf_renderer.py:  470: printSegment: qnn-net-run
+   DEBUG: 2026-08-10 21:57:52,642:      pdf_renderer.py:  470: printSegment: Stage 2 — Post-Training Quantization (PTQ)
+   DEBUG: 2026-08-10 21:57:52,643:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,645:      pdf_renderer.py:  470: printSegment: Convert FP32 → INT8 using calibration data (100-200 representative images)
+   DEBUG: 2026-08-10 21:57:52,645:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,646:      pdf_renderer.py:  470: printSegment: Tools: 
+   DEBUG: 2026-08-10 21:57:52,647:      pdf_renderer.py:  470: printSegment: snpe-dlc-quantize --override_params
+   DEBUG: 2026-08-10 21:57:52,648:      pdf_renderer.py:  470: printSegment: , 
+   DEBUG: 2026-08-10 21:57:52,650:      pdf_renderer.py:  470: printSegment: qnn-onnx-converter
+   DEBUG: 2026-08-10 21:57:52,651:      pdf_renderer.py:  470: printSegment: --quantization_overrides
+   DEBUG: 2026-08-10 21:57:52,652:      pdf_renderer.py:  470: printSegment: Stage 3 — Accuracy Evaluation 
+   DEBUG: 2026-08-10 21:57:52,653:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,654:      pdf_renderer.py:  470: printSegment:  Error Isolation
+   DEBUG: 2026-08-10 21:57:52,655:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,656:      pdf_renderer.py:  470: printSegment: Compare float vs quantized model outputs layer-by-layer
+   DEBUG: 2026-08-10 21:57:52,657:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,659:      pdf_renderer.py:  470: printSegment: Metrics: Cosine Similarity (CS), Mean Average Error (MAE), Signal-to-Quantization-Noise Ratio
+   DEBUG: 2026-08-10 21:57:52,660:      pdf_renderer.py:  470: printSegment: (SQNR)
+   DEBUG: 2026-08-10 21:57:52,661:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,662:      pdf_renderer.py:  470: printSegment: CS 
+   DEBUG: 2026-08-10 21:57:52,663:      pdf_renderer.py:  470: printSegment: <
+   DEBUG: 2026-08-10 21:57:52,664:      pdf_renderer.py:  470: printSegment:  0.9:
+   DEBUG: 2026-08-10 21:57:52,665:      pdf_renderer.py:  470: printSegment:  Indicates calculation error — need layer-by-layer check
+   DEBUG: 2026-08-10 21:57:52,666:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,668:      pdf_renderer.py:  470: printSegment: CS > 0.9 but below golden:
+   DEBUG: 2026-08-10 21:57:52,669:      pdf_renderer.py:  470: printSegment:  Indicates precision loss — fine-tune encodings
+   DEBUG: 2026-08-10 21:57:52,670:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,671:      pdf_renderer.py:  470: printSegment: Tools: 
+   DEBUG: 2026-08-10 21:57:52,672:      pdf_renderer.py:  470: printSegment: qnn-accuracy-debugger
+   DEBUG: 2026-08-10 21:57:52,673:      pdf_renderer.py:  470: printSegment: , 
+   DEBUG: 2026-08-10 21:57:52,674:      pdf_renderer.py:  470: printSegment: snpe-accuracy-debugger
+   DEBUG: 2026-08-10 21:57:52,676:      pdf_renderer.py:  470: printSegment: Stage 4 — Automated Tuning 
+   DEBUG: 2026-08-10 21:57:52,677:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,678:      pdf_renderer.py:  470: printSegment:  Sweeping
+   DEBUG: 2026-08-10 21:57:52,679:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,680:      pdf_renderer.py:  470: printSegment: Sweep different quantization strategies and policies automatically
+   DEBUG: 2026-08-10 21:57:52,681:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,682:      pdf_renderer.py:  470: printSegment: Tools: 
+   DEBUG: 2026-08-10 21:57:52,684:      pdf_renderer.py:  470: printSegment: qairt-accuracy-evaluator
+   DEBUG: 2026-08-10 21:57:52,685:      pdf_renderer.py:  470: printSegment: Stage 5 — Advanced Recovery (AIMET QAT 
+   DEBUG: 2026-08-10 21:57:52,686:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,688:      pdf_renderer.py:  470: printSegment:  Mixed Precision)
+   DEBUG: 2026-08-10 21:57:52,689:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,690:      pdf_renderer.py:  470: printSegment: Mixed Precision:
+   DEBUG: 2026-08-10 21:57:52,692:      pdf_renderer.py:  470: printSegment:  Keep sensitive layers (e.g., attention blocks) in FP16, rest in INT8
+   DEBUG: 2026-08-10 21:57:52,693:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,694:      pdf_renderer.py:  470: printSegment: QAT:
+   DEBUG: 2026-08-10 21:57:52,695:      pdf_renderer.py:  470: printSegment:  Retrain model with simulated quantization noise
+   DEBUG: 2026-08-10 21:57:52,696:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,698:      pdf_renderer.py:  470: printSegment: Tools: AIMET 
+   DEBUG: 2026-08-10 21:57:52,699:      pdf_renderer.py:  470: printSegment: QuantAnalyzer API
+   DEBUG: 2026-08-10 21:57:52,701:      pdf_renderer.py:  470: printSegment: , 
+   DEBUG: 2026-08-10 21:57:52,702:      pdf_renderer.py:  470: printSegment: AutoQuant API
+   DEBUG: 2026-08-10 21:57:52,703:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,705:      pdf_renderer.py:  470: printSegment: Critical for Transformers:
+   DEBUG: 2026-08-10 21:57:52,707:      pdf_renderer.py:  470: printSegment:  Attention layers (softmax, layer norm) often break during INT8
+   DEBUG: 2026-08-10 21:57:52,708:      pdf_renderer.py:  470: printSegment: quantization
+   DEBUG: 2026-08-10 21:57:52,709:      pdf_renderer.py:  470: printSegment: Step 4: Compilation 
+   DEBUG: 2026-08-10 21:57:52,710:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,711:      pdf_renderer.py:  470: printSegment:  Context Generation
+   DEBUG: 2026-08-10 21:57:52,713:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,714:      pdf_renderer.py:  470: printSegment: Pre-compile model to generate target-specific binaries for instant loading
+   DEBUG: 2026-08-10 21:57:52,715:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,717:      pdf_renderer.py:  470: printSegment: Tools: 
+   DEBUG: 2026-08-10 21:57:52,718:      pdf_renderer.py:  470: printSegment: qnn-context-binary-generator
+   DEBUG: 2026-08-10 21:57:52,719:      pdf_renderer.py:  470: printSegment: , 
+   DEBUG: 2026-08-10 21:57:52,720:      pdf_renderer.py:  470: printSegment: snpe-dlc-graph-prepare
+   DEBUG: 2026-08-10 21:57:52,722:      pdf_renderer.py:  470: printSegment: Step 5: Performance Profiling 
+   DEBUG: 2026-08-10 21:57:52,723:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,724:      pdf_renderer.py:  470: printSegment:  Simulation
+   DEBUG: 2026-08-10 21:57:52,725:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,727:      pdf_renderer.py:  470: printSegment: Run on host-based x86 simulators to profile execution, verify memory, estimate latency
+   DEBUG: 2026-08-10 21:57:52,728:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,730:      pdf_renderer.py:  470: printSegment: Tools: 
+   DEBUG: 2026-08-10 21:57:52,732:      pdf_renderer.py:  470: printSegment: qnn-net-run
+   DEBUG: 2026-08-10 21:57:52,733:      pdf_renderer.py:  470: printSegment: , 
+   DEBUG: 2026-08-10 21:57:52,735:      pdf_renderer.py:  470: printSegment: snpe-net-run
+   DEBUG: 2026-08-10 21:57:52,736:      pdf_renderer.py:  470: printSegment: , 
+   DEBUG: 2026-08-10 21:57:52,738:      pdf_renderer.py:  470: printSegment: qnn-throughput-net-run
+   DEBUG: 2026-08-10 21:57:52,739:      pdf_renderer.py:  470: printSegment: , 
+   DEBUG: 2026-08-10 21:57:52,740:      pdf_renderer.py:  470: printSegment: qnn-profile-viewer
+   DEBUG: 2026-08-10 21:57:52,741:      pdf_renderer.py:  470: printSegment: , 
+   DEBUG: 2026-08-10 21:57:52,743:      pdf_renderer.py:  470: printSegment: snpe-dlc-viewer
+   DEBUG: 2026-08-10 21:57:52,744:      pdf_renderer.py:  470: printSegment: Step 6: Runtime Integration
+   DEBUG: 2026-08-10 21:57:52,745:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,747:      pdf_renderer.py:  470: printSegment: Validate output using execution tools on device
+   DEBUG: 2026-08-10 21:57:52,748:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,749:      pdf_renderer.py:  470: printSegment: Tools: 
+   DEBUG: 2026-08-10 21:57:52,750:      pdf_renderer.py:  470: printSegment: qnn-net-run
+   DEBUG: 2026-08-10 21:57:52,751:      pdf_renderer.py:  470: printSegment:  (on device), 
+   DEBUG: 2026-08-10 21:57:52,752:      pdf_renderer.py:  470: printSegment: snpe-net-run
+   DEBUG: 2026-08-10 21:57:52,753:      pdf_renderer.py:  470: printSegment:  (on device)
+   DEBUG: 2026-08-10 21:57:52,754:      pdf_renderer.py:  470: printSegment: Step 7: Validation 
+   DEBUG: 2026-08-10 21:57:52,755:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,756:      pdf_renderer.py:  470: printSegment:  Deployment
+   DEBUG: 2026-08-10 21:57:52,756:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,758:      pdf_renderer.py:  470: printSegment: Embed compiled artifacts into final C++/Java Android application
+   DEBUG: 2026-08-10 21:57:52,758:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,760:      pdf_renderer.py:  470: printSegment: Handle input/output buffer management and runtime library integration
+   DEBUG: 2026-08-10 21:57:52,761:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,762:      pdf_renderer.py:  470: printSegment: Test on physical silicon: task accuracy, thermal stability, power consumption, sustained concurrency
+   DEBUG: 2026-08-10 21:57:52,763:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,764:      pdf_renderer.py:  470: printSegment: APIs:
+   DEBUG: 2026-08-10 21:57:52,769:      pdf_renderer.py:  470: printSegment:  QNN C++ APIs, SNPE C++/Java APIs, QAIRT Unified APIs
+   DEBUG: 2026-08-10 21:57:52,774:      pdf_renderer.py:  470: printSegment: 6. Repository Structure 
+   DEBUG: 2026-08-10 21:57:52,777:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,779:      pdf_renderer.py:  470: printSegment:  Contents
+   DEBUG: 2026-08-10 21:57:52,782:      pdf_renderer.py:  470: printSegment: Directory Layout
+   DEBUG: 2026-08-10 21:57:52,784:      pdf_renderer.py:  470: printSegment: qidk/
+   DEBUG: 2026-08-10 21:57:52,787:      pdf_renderer.py:  470: printSegment: ├── Examples/           # SDK feature examples
+   DEBUG: 2026-08-10 21:57:52,816:      pdf_renderer.py:  470: printSegment: ├── GenAI-Solutions/    # Generative AI end-to-end solutions
+   DEBUG: 2026-08-10 21:57:52,819:      pdf_renderer.py:  470: printSegment: ├── Model-Enablement/  # Model conversion & quantization debugging
+   DEBUG: 2026-08-10 21:57:52,822:      pdf_renderer.py:  470: printSegment: ├── Solutions/          # Vision & NLP end-to-end solutions
+   DEBUG: 2026-08-10 21:57:52,824:      pdf_renderer.py:  470: printSegment: ├── Tools/              # Workflow simplification tools
+   DEBUG: 2026-08-10 21:57:52,826:      pdf_renderer.py:  470: printSegment: ├── QHCI/               # Hardware-specific content
+   DEBUG: 2026-08-10 21:57:52,828:      pdf_renderer.py:  470: printSegment: ├── docs/               # Documentation source
+   DEBUG: 2026-08-10 21:57:52,830:      pdf_renderer.py:  470: printSegment: └── images/             # Repository images
+   DEBUG: 2026-08-10 21:57:52,832:      pdf_renderer.py:  470: printSegment: 6.1 Examples
+   DEBUG: 2026-08-10 21:57:52,834:      pdf_renderer.py:  470: printSegment: | Type | SDK | Details |
+   DEBUG: 2026-08-10 21:57:52,836:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,838:      pdf_renderer.py:  470: printSegment: |------|-----|---------|
+   DEBUG: 2026-08-10 21:57:52,839:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,841:      pdf_renderer.py:  470: printSegment: | Model | QAIRT | EnhancementGAN model example |
+   DEBUG: 2026-08-10 21:57:52,843:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,846:      pdf_renderer.py:  470: printSegment: | Model | QAIRT |
+   DEBUG: 2026-08-10 21:57:52,848:      pdf_renderer.py:  470: printSegment: SESR (Super Resolution) model example |
+   DEBUG: 2026-08-10 21:57:52,849:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,852:      pdf_renderer.py:  470: printSegment: | Android App | N/A | Python pre/post processing in Android App
+   DEBUG: 2026-08-10 21:57:52,854:      pdf_renderer.py:  470: printSegment: (wav2vec2) |
+   DEBUG: 2026-08-10 21:57:52,855:      pdf_renderer.py:  470: printSegment: 6.2 Model Enablement ⭐⭐ (Critical for Project)
+   DEBUG: 2026-08-10 21:57:52,857:      pdf_renderer.py:  470: printSegment: | Type | Details | What You Learn |
+   DEBUG: 2026-08-10 21:57:52,858:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,859:      pdf_renderer.py:  470: printSegment: |------|---------|---------------|
+   DEBUG: 2026-08-10 21:57:52,860:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,866:      pdf_renderer.py:  470: printSegment: | Mixed Precision | Model-Accuracy-Mixed-Precision
+   DEBUG: 2026-08-10 21:57:52,868:      pdf_renderer.py:  470: printSegment: | How to debug quantization accuracy loss using mixed precision |
+   DEBUG: 2026-08-10 21:57:52,869:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,873:      pdf_renderer.py:  470: printSegment: | Layer Replacement |
+   DEBUG: 2026-08-10 21:57:52,874:      pdf_renderer.py:  470: printSegment: Model-Conversion-Layer-Replacement | How to handle unsupported layers |
+   DEBUG: 2026-08-10 21:57:52,875:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,880:      pdf_renderer.py:  470: printSegment: | Custom Ops (UDO) |
+   DEBUG: 2026-08-10 21:57:52,882:      pdf_renderer.py:  470: printSegment: Model-Conversion-UDO-SELU | How to create User Defined Operations for unsupported ops |
+   DEBUG: 2026-08-10 21:57:52,884:      pdf_renderer.py:  470: printSegment: 6.3 Solutions (End-to-End Ready-to-Run) ⭐
+   DEBUG: 2026-08-10 21:57:52,885:      pdf_renderer.py:  470: printSegment: | Type | Solution | Model | SDK Version | API |
+   DEBUG: 2026-08-10 21:57:52,886:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,888:      pdf_renderer.py:  470: printSegment: |------|----------|-------|-------------|-----|
+   DEBUG: 2026-08-10 21:57:52,889:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,890:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:52,891:      pdf_renderer.py:  470: printSegment: Vision
+   DEBUG: 2026-08-10 21:57:52,894:      pdf_renderer.py:  470: printSegment:  | Object Detection
+   DEBUG: 2026-08-10 21:57:52,895:      pdf_renderer.py:  470: printSegment: (YoloNAS) | YoloNAS | v2.47.0 | Native API |
+   DEBUG: 2026-08-10 21:57:52,896:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,897:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:52,898:      pdf_renderer.py:  470: printSegment: Vision
+   DEBUG: 2026-08-10 21:57:52,900:      pdf_renderer.py:  470: printSegment:  | Image Super Resolution | SESR XL | v2.47.0 | Java API |
+   DEBUG: 2026-08-10 21:57:52,901:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,902:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:52,904:      pdf_renderer.py:  470: printSegment: Vision
+   DEBUG: 2026-08-10 21:57:52,905:      pdf_renderer.py:  470: printSegment:  | Image Enhancement | EnhancedGAN | v2.47.0 | Java API |
+   DEBUG: 2026-08-10 21:57:52,906:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,908:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:52,910:      pdf_renderer.py:  470: printSegment: Vision
+   DEBUG: 2026-08-10 21:57:52,913:      pdf_renderer.py:  470: printSegment:  | Pose Estimation | YoloNAS + HRNet |
+   DEBUG: 2026-08-10 21:57:52,914:      pdf_renderer.py:  470: printSegment: v2.47.0 | Native API |
+   DEBUG: 2026-08-10 21:57:52,915:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,917:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:52,918:      pdf_renderer.py:  470: printSegment: Vision
+   DEBUG: 2026-08-10 21:57:52,919:      pdf_renderer.py:  470: printSegment:  | Detection Transformer (DETR) | DETR | v2.47.0 | Native API |
+   DEBUG: 2026-08-10 21:57:52,921:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,924:      pdf_renderer.py:  470: printSegment: | NLP | Question
+   DEBUG: 2026-08-10 21:57:52,925:      pdf_renderer.py:  470: printSegment: Answering | Electra-small | v2.47.0 | Native API |
+   DEBUG: 2026-08-10 21:57:52,926:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,928:      pdf_renderer.py:  470: printSegment: | NLP | Sentiment Analysis | MobileBERT | v2.47.0 | Native API |
+   DEBUG: 2026-08-10 21:57:52,929:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,933:      pdf_renderer.py:  470: printSegment: | NLP | ASR (Whisper) | Whisper | v2.47.0 | Native API |
+   DEBUG: 2026-08-10 21:57:52,934:      pdf_renderer.py:  470: printSegment: 6.4 GenAI Solutions
+   DEBUG: 2026-08-10 21:57:52,936:      pdf_renderer.py:  470: printSegment: | Solution | Model | SDK Version |
+   DEBUG: 2026-08-10 21:57:52,937:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,939:      pdf_renderer.py:  470: printSegment: |----------|-------|-------------|
+   DEBUG: 2026-08-10 21:57:52,940:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,941:      pdf_renderer.py:  470: printSegment: | AI-Assistant | LLaMA | v2.40.0 |
+   DEBUG: 2026-08-10 21:57:52,942:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,945:      pdf_renderer.py:  470: printSegment: | Speech to Image |
+   DEBUG: 2026-08-10 21:57:52,946:      pdf_renderer.py:  470: printSegment: ASR + SD-1.5 | v2.40.0 |
+   DEBUG: 2026-08-10 21:57:52,948:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,949:      pdf_renderer.py:  470: printSegment: | ASR-LLM-TTS | ASR + LLM + TTS | v2.43.0 |
+   DEBUG: 2026-08-10 21:57:52,949:      pdf_renderer.py:  470: printSegment: 6.5 Tools
+   DEBUG: 2026-08-10 21:57:52,951:      pdf_renderer.py:  470: printSegment: | Tool | Description |
+   DEBUG: 2026-08-10 21:57:52,952:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,952:      pdf_renderer.py:  470: printSegment: |------|-------------|
+   DEBUG: 2026-08-10 21:57:52,953:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,954:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:52,954:      pdf_renderer.py:  470: printSegment: PySNPE
+   DEBUG: 2026-08-10 21:57:52,956:      pdf_renderer.py:  470: printSegment:  | Python interface to SDK tools |
+   DEBUG: 2026-08-10 21:57:52,956:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,957:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:52,958:      pdf_renderer.py:  470: printSegment: qairt
+   DEBUG: 2026-08-10 21:57:52,959:      pdf_renderer.py:  470: printSegment: _
+   DEBUG: 2026-08-10 21:57:52,959:      pdf_renderer.py:  470: printSegment: docker
+   DEBUG: 2026-08-10 21:57:52,961:      pdf_renderer.py:  470: printSegment:  | Docker container
+   DEBUG: 2026-08-10 21:57:52,962:      pdf_renderer.py:  470: printSegment: for SDK (ready-to-use environment) |
+   DEBUG: 2026-08-10 21:57:52,963:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:52,964:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:52,965:      pdf_renderer.py:  470: printSegment: snpe-helper
+   DEBUG: 2026-08-10 21:57:52,966:      pdf_renderer.py:  470: printSegment:  | Python wrapper for C++ API |
+   DEBUG: 2026-08-10 21:57:52,968:      pdf_renderer.py:  470: printSegment: 7. Setup 
+   DEBUG: 2026-08-10 21:57:52,968:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:52,969:      pdf_renderer.py:  470: printSegment:  Installation Guide
+   DEBUG: 2026-08-10 21:57:52,970:      pdf_renderer.py:  470: printSegment: Prerequisites
+   DEBUG: 2026-08-10 21:57:52,971:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,972:      pdf_renderer.py:  470: printSegment: Ubuntu 22.04 host machine
+   DEBUG: 2026-08-10 21:57:52,973:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,974:      pdf_renderer.py:  470: printSegment: Internet access
+   DEBUG: 2026-08-10 21:57:52,975:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:52,976:      pdf_renderer.py:  470: printSegment: At least 18 GB free disk space (for Docker)
+   DEBUG: 2026-08-10 21:57:52,977:      pdf_renderer.py:  470: printSegment: Quick Start (Docker-Based) ⭐ Recommended
+   DEBUG: 2026-08-10 21:57:52,978:      pdf_renderer.py:  470: printSegment: # Step 1: Clone the repository
+   DEBUG: 2026-08-10 21:57:52,980:      pdf_renderer.py:  470: printSegment: git clone https://github.com/quic/qidk.git
+   DEBUG: 2026-08-10 21:57:52,982:      pdf_renderer.py:  470: printSegment: cd qidk/Tools/qairt_docker
+   DEBUG: 2026-08-10 21:57:52,983:      pdf_renderer.py:  470: printSegment: # Step 2: Run the setup script (auto-builds Docker image)
+   DEBUG: 2026-08-10 21:57:52,984:      pdf_renderer.py:  470: printSegment: ./run_qairt_docker.sh
+   DEBUG: 2026-08-10 21:57:52,986:      pdf_renderer.py:  470: printSegment: # First run: ~30 min (downloads QAIRT SDK v2.47.0 + Android NDK
+   DEBUG: 2026-08-10 21:57:52,986:      pdf_renderer.py:  470: printSegment: r26c)
+   DEBUG: 2026-08-10 21:57:52,988:      pdf_renderer.py:  470: printSegment: # Subsequent runs: starts in seconds
+   DEBUG: 2026-08-10 21:57:52,989:      pdf_renderer.py:  470: printSegment: # Step 3: Inside the container (auto-activated)
+   DEBUG: 2026-08-10 21:57:52,990:      pdf_renderer.py:  470: printSegment: # - Python venv is active
+   DEBUG: 2026-08-10 21:57:52,991:      pdf_renderer.py:  470: printSegment: # - QAIRT_SDK_ROOT → installed QAIRT SDK
+   DEBUG: 2026-08-10 21:57:52,992:      pdf_renderer.py:  470: printSegment: # - ANDROID_NDK_ROOT → Android NDK r26c
+   DEBUG: 2026-08-10 21:57:52,994:      pdf_renderer.py:  470: printSegment: # - All QAIRT tools on PATH
+   DEBUG: 2026-08-10 21:57:52,994:      pdf_renderer.py:  470: printSegment: # Verify:
+   DEBUG: 2026-08-10 21:57:52,996:      pdf_renderer.py:  470: printSegment: echo $QAIRT_SDK_ROOT
+   DEBUG: 2026-08-10 21:57:52,997:      pdf_renderer.py:  470: printSegment: qnn-net-run --version
+   DEBUG: 2026-08-10 21:57:52,998:      pdf_renderer.py:  470: printSegment: Manual SDK Download
+   DEBUG: 2026-08-10 21:57:53,000:      pdf_renderer.py:  470: printSegment:  1 
+   DEBUG: 2026-08-10 21:57:53,001:      pdf_renderer.py:  470: printSegment: Download from: https://softwarecenter.qualcomm.com (search QAIRT)
+   DEBUG: 2026-08-10 21:57:53,002:      pdf_renderer.py:  470: printSegment:  2 
+   DEBUG: 2026-08-10 21:57:53,004:      pdf_renderer.py:  470: printSegment: Or visit qpm.qualcomm.com → download AI SDK for Linux
+   DEBUG: 2026-08-10 21:57:53,005:      pdf_renderer.py:  470: printSegment:  3 
+   DEBUG: 2026-08-10 21:57:53,006:      pdf_renderer.py:  470: printSegment: Follow SDK documentation for setup
+   DEBUG: 2026-08-10 21:57:53,007:      pdf_renderer.py:  470: printSegment:  4 
+   DEBUG: 2026-08-10 21:57:53,008:      pdf_renderer.py:  470: printSegment: Set 
+   DEBUG: 2026-08-10 21:57:53,010:      pdf_renderer.py:  470: printSegment: export QAIRT_SDK_ROOT=<path_to_sdk>
+   DEBUG: 2026-08-10 21:57:53,011:      pdf_renderer.py:  470: printSegment: Building 
+   DEBUG: 2026-08-10 21:57:53,012:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:53,013:      pdf_renderer.py:  470: printSegment:  Deploying Solutions on QIDK
+   DEBUG: 2026-08-10 21:57:53,014:      pdf_renderer.py:  470: printSegment: # 1. Generate model files (inside Docker)
+   DEBUG: 2026-08-10 21:57:53,016:      pdf_renderer.py:  470: printSegment: cd Solutions/<SolutionName>/Generate_models
+   DEBUG: 2026-08-10 21:57:53,017:      pdf_renderer.py:  470: printSegment: jupyter notebook --ip=0.0.0.0 --no-browser --allow-root
+   DEBUG: 2026-08-10 21:57:53,019:      pdf_renderer.py:  470: printSegment: # Run all cells → generates .dlc files → copies to app/src/main/assets/
+   DEBUG: 2026-08-10 21:57:53,020:      pdf_renderer.py:  470: printSegment: # 2. Resolve Android project dependencies (on host)
+   DEBUG: 2026-08-10 21:57:53,022:      pdf_renderer.py:  470: printSegment: export QAIRT_SDK_ROOT=/path/to/qairt/2.47.0.260601
+   DEBUG: 2026-08-10 21:57:53,023:      pdf_renderer.py:  470: printSegment: cd Solutions/<SolutionName>
+   DEBUG: 2026-08-10 21:57:53,025:      pdf_renderer.py:  470: printSegment: bash resolveDependencies.sh
+   DEBUG: 2026-08-10 21:57:53,026:      pdf_renderer.py:  470: printSegment: # 3. Build APK in Android Studio
+   DEBUG: 2026-08-10 21:57:53,028:      pdf_renderer.py:  470: printSegment: # File → Open → Solutions/<SolutionName>
+   DEBUG: 2026-08-10 21:57:53,029:      pdf_renderer.py:  470: printSegment: # Build → Make Project
+   DEBUG: 2026-08-10 21:57:53,030:      pdf_renderer.py:  470: printSegment: # 4. Prepare device
+   DEBUG: 2026-08-10 21:57:53,030:      pdf_renderer.py:  470: printSegment: adb disable-verity && adb reboot
+   DEBUG: 2026-08-10 21:57:53,031:      pdf_renderer.py:  470: printSegment: adb root && adb remount
+   DEBUG: 2026-08-10 21:57:53,032:      pdf_renderer.py:  470: printSegment: adb shell setenforce 0  # Required for HTP/DSP runtime
+   DEBUG: 2026-08-10 21:57:53,033:      pdf_renderer.py:  470: printSegment: # 5. Install and run
+   DEBUG: 2026-08-10 21:57:53,034:      pdf_renderer.py:  470: printSegment: adb install -r -t app/build/outputs/apk/debug/app-debug.apk
+   DEBUG: 2026-08-10 21:57:53,035:      pdf_renderer.py:  470: printSegment: Runtime Selection (In-App)
+   DEBUG: 2026-08-10 21:57:53,037:      pdf_renderer.py:  470: printSegment: | Runtime | Hardware | Performance |
+   DEBUG: 2026-08-10 21:57:53,038:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,039:      pdf_renderer.py:  470: printSegment: |---------|----------|-------------|
+   DEBUG: 2026-08-10 21:57:53,040:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,041:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:53,041:      pdf_renderer.py:  470: printSegment: CPU
+   DEBUG: 2026-08-10 21:57:53,043:      pdf_renderer.py:  470: printSegment:  | Oryon/Kryo cores | Baseline |
+   DEBUG: 2026-08-10 21:57:53,044:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,045:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:53,045:      pdf_renderer.py:  470: printSegment: GPU
+   DEBUG: 2026-08-10 21:57:53,047:      pdf_renderer.py:  470: printSegment:  |
+   DEBUG: 2026-08-10 21:57:53,048:      pdf_renderer.py:  470: printSegment: Adreno GPU | Faster than CPU |
+   DEBUG: 2026-08-10 21:57:53,049:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,050:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:53,050:      pdf_renderer.py:  470: printSegment: DSP (HTP)
+   DEBUG: 2026-08-10 21:57:53,052:      pdf_renderer.py:  470: printSegment:  | Hexagon NPU | ⭐ Best performance 
+   DEBUG: 2026-08-10 21:57:53,052:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:53,053:      pdf_renderer.py:  470: printSegment:  efficiency |
+   DEBUG: 2026-08-10 21:57:53,055:      pdf_renderer.py:  470: printSegment: 8. Learning Resources
+   DEBUG: 2026-08-10 21:57:53,056:      pdf_renderer.py:  470: printSegment: | Resource | Link |
+   DEBUG: 2026-08-10 21:57:53,057:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,058:      pdf_renderer.py:  470: printSegment: |----------|------|
+   DEBUG: 2026-08-10 21:57:53,058:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,059:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:53,060:      pdf_renderer.py:  470: printSegment: QWA Free Course: 
+   DEBUG: 2026-08-10 21:57:53,061:      pdf_renderer.py:  470: printSegment: "
+   DEBUG: 2026-08-10 21:57:53,062:      pdf_renderer.py:  470: printSegment: AI on QIDK
+   DEBUG: 2026-08-10 21:57:53,063:      pdf_renderer.py:  470: printSegment: "
+   DEBUG: 2026-08-10 21:57:53,064:      pdf_renderer.py:  470: printSegment:  |
+   DEBUG: 2026-08-10 21:57:53,066:      pdf_renderer.py:  470: printSegment: https://academy.qualcomm.com/course-catalog/AI-on-QIDK |
+   DEBUG: 2026-08-10 21:57:53,067:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,069:      pdf_renderer.py:  470: printSegment: | AI Upskilling Certificate |
+   DEBUG: 2026-08-10 21:57:53,071:      pdf_renderer.py:  470: printSegment: https://academy.qualcomm.com/course-catalog/AI-Upskilling-Certificate-Technical-Foundations |
+   DEBUG: 2026-08-10 21:57:53,072:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,073:      pdf_renderer.py:  470: printSegment: | QIDK Unboxing
+   DEBUG: 2026-08-10 21:57:53,074:      pdf_renderer.py:  470: printSegment: Video | https://www.youtube.com/watch?v=59kN40
+   DEBUG: 2026-08-10 21:57:53,075:      pdf_renderer.py:  470: printSegment: __
+   DEBUG: 2026-08-10 21:57:53,076:      pdf_renderer.py:  470: printSegment: apo |
+   DEBUG: 2026-08-10 21:57:53,077:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,078:      pdf_renderer.py:  470: printSegment: | QAIRT SDK Documentation |
+   DEBUG: 2026-08-10 21:57:53,080:      pdf_renderer.py:  470: printSegment: https://docs.qualcomm.com/doc/80-63442-10/topic/general
+   DEBUG: 2026-08-10 21:57:53,081:      pdf_renderer.py:  470: printSegment: _
+   DEBUG: 2026-08-10 21:57:53,082:      pdf_renderer.py:  470: printSegment: overview.html |
+   DEBUG: 2026-08-10 21:57:53,083:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,085:      pdf_renderer.py:  470: printSegment: | AIMET Documentation |
+   DEBUG: 2026-08-10 21:57:53,086:      pdf_renderer.py:  470: printSegment: https://quic.github.io/aimet-pages/releases/latest/overview/index.html |
+   DEBUG: 2026-08-10 21:57:53,087:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,089:      pdf_renderer.py:  470: printSegment: | QIDK Documentation Portal |
+   DEBUG: 2026-08-10 21:57:53,090:      pdf_renderer.py:  470: printSegment: https://qualcomm.github.io/qidk |
+   DEBUG: 2026-08-10 21:57:53,091:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,093:      pdf_renderer.py:  470: printSegment: | Vision Solutions on GitHub |
+   DEBUG: 2026-08-10 21:57:53,094:      pdf_renderer.py:  470: printSegment: https://github.com/qualcomm/qidk/tree/master/Solutions |
+   DEBUG: 2026-08-10 21:57:53,095:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,098:      pdf_renderer.py:  470: printSegment: | GenAI Solutions on GitHub |
+   DEBUG: 2026-08-10 21:57:53,100:      pdf_renderer.py:  470: printSegment: https://github.com/qualcomm/qidk/tree/master/GenAI-Solutions |
+   DEBUG: 2026-08-10 21:57:53,101:      pdf_renderer.py:  470: printSegment: Community
+   DEBUG: 2026-08-10 21:57:53,102:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:53,104:      pdf_renderer.py:  470: printSegment: IIIT Hyderabad ESW M2025 QIDK Projects:
+   DEBUG: 2026-08-10 21:57:53,105:      pdf_renderer.py:  470: printSegment:  https://pl-git.iiit.ac.in/spcrc/iiith-esw-m2025-qidk
+   DEBUG: 2026-08-10 21:57:53,106:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:53,107:      pdf_renderer.py:  470: printSegment: GitHub Issues:
+   DEBUG: 2026-08-10 21:57:53,109:      pdf_renderer.py:  470: printSegment:  https://github.com/qualcomm/qidk/issues
+   DEBUG: 2026-08-10 21:57:53,110:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:53,111:      pdf_renderer.py:  470: printSegment: Support Email:
+   DEBUG: 2026-08-10 21:57:53,112:      pdf_renderer.py:  470: printSegment:  qidk@qti.qualcomm.com
+   DEBUG: 2026-08-10 21:57:53,113:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:53,114:      pdf_renderer.py:  470: printSegment: LinkedIn Tag:
+   DEBUG: 2026-08-10 21:57:53,116:      pdf_renderer.py:  470: printSegment:  #QIDK
+   DEBUG: 2026-08-10 21:57:53,118:      pdf_renderer.py:  470: printSegment: 9. Direct Mapping to AQI Project Timeline
+   DEBUG: 2026-08-10 21:57:53,119:      pdf_renderer.py:  470: printSegment: | Week | Project Task | QIDK Resource to Use |
+   DEBUG: 2026-08-10 21:57:53,120:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,122:      pdf_renderer.py:  470: printSegment: |------|------------|---------------------|
+   DEBUG: 2026-08-10 21:57:53,123:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,124:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:53,125:      pdf_renderer.py:  470: printSegment: W1
+   DEBUG: 2026-08-10 21:57:53,127:      pdf_renderer.py:  470: printSegment:  | Read QIDK
+   DEBUG: 2026-08-10 21:57:53,129:      pdf_renderer.py:  470: printSegment: documentation | This document + https://qualcomm.github.io/qidk |
+   DEBUG: 2026-08-10 21:57:53,130:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,132:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:53,133:      pdf_renderer.py:  470: printSegment: W2
+   DEBUG: 2026-08-10 21:57:53,134:      pdf_renderer.py:  470: printSegment:  | Test ONNX export pipeline | 
+   DEBUG: 2026-08-10 21:57:53,136:      pdf_renderer.py:  470: printSegment: snpe-onnx-to-dlc
+   DEBUG: 2026-08-10 21:57:53,137:      pdf_renderer.py:  470: printSegment:  converter in QAIRT SDK |
+   DEBUG: 2026-08-10 21:57:53,138:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,139:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:53,140:      pdf_renderer.py:  470: printSegment: W3
+   DEBUG: 2026-08-10 21:57:53,142:      pdf_renderer.py:  470: printSegment:  | Profile model size/FLOPs | Use QIDK profiling scripts + 
+   DEBUG: 2026-08-10 21:57:53,143:      pdf_renderer.py:  470: printSegment: snpe-dlc-viewer
+   DEBUG: 2026-08-10 21:57:53,144:      pdf_renderer.py:  470: printSegment:  |
+   DEBUG: 2026-08-10 21:57:53,145:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,147:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:53,148:      pdf_renderer.py:  470: printSegment: W4
+   DEBUG: 2026-08-10 21:57:53,151:      pdf_renderer.py:  470: printSegment:  | Study quantization workflow | Model-Enablement examples (Mixed Precision, Layer
+   DEBUG: 2026-08-10 21:57:53,152:      pdf_renderer.py:  470: printSegment: Replacement) |
+   DEBUG: 2026-08-10 21:57:53,153:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,154:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:53,156:      pdf_renderer.py:  470: printSegment: W5
+   DEBUG: 2026-08-10 21:57:53,157:      pdf_renderer.py:  470: printSegment:  | Export CNN/ViT to .dlc | 
+   DEBUG: 2026-08-10 21:57:53,158:      pdf_renderer.py:  470: printSegment: snpe-<fw>-to-dlc
+   DEBUG: 2026-08-10 21:57:53,160:      pdf_renderer.py:  470: printSegment: , 
+   DEBUG: 2026-08-10 21:57:53,161:      pdf_renderer.py:  470: printSegment: qnn-onnx-converter
+   DEBUG: 2026-08-10 21:57:53,162:      pdf_renderer.py:  470: printSegment:  |
+   DEBUG: 2026-08-10 21:57:53,163:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,165:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:53,166:      pdf_renderer.py:  470: printSegment: W6
+   DEBUG: 2026-08-10 21:57:53,171:      pdf_renderer.py:  470: printSegment:  | Deploy
+   DEBUG: 2026-08-10 21:57:53,173:      pdf_renderer.py:  470: printSegment: quantized models on QIDK | Follow Solutions deployment pattern + AIMET for accuracy recovery |
+   DEBUG: 2026-08-10 21:57:53,175:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,176:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:53,177:      pdf_renderer.py:  470: printSegment: W7
+   DEBUG: 2026-08-10 21:57:53,179:      pdf_renderer.py:  470: printSegment:  |
+   DEBUG: 2026-08-10 21:57:53,180:      pdf_renderer.py:  470: printSegment: Hardware profiling | 
+   DEBUG: 2026-08-10 21:57:53,182:      pdf_renderer.py:  470: printSegment: qnn-throughput-net-run
+   DEBUG: 2026-08-10 21:57:53,183:      pdf_renderer.py:  470: printSegment: , 
+   DEBUG: 2026-08-10 21:57:53,184:      pdf_renderer.py:  470: printSegment: qnn-profile-viewer
+   DEBUG: 2026-08-10 21:57:53,186:      pdf_renderer.py:  470: printSegment: , Snapdragon Profiler |
+   DEBUG: 2026-08-10 21:57:53,187:      pdf_renderer.py:  470: printSegment:  
+   DEBUG: 2026-08-10 21:57:53,188:      pdf_renderer.py:  470: printSegment: | 
+   DEBUG: 2026-08-10 21:57:53,189:      pdf_renderer.py:  470: printSegment: W8
+   DEBUG: 2026-08-10 21:57:53,192:      pdf_renderer.py:  470: printSegment:  |
+   DEBUG: 2026-08-10 21:57:53,193:      pdf_renderer.py:  470: printSegment: Video demo | Record models running on QIDK board |
+   DEBUG: 2026-08-10 21:57:53,196:      pdf_renderer.py:  470: printSegment: 10. Troubleshooting 
+   DEBUG: 2026-08-10 21:57:53,198:      pdf_renderer.py:  470: printSegment: &
+   DEBUG: 2026-08-10 21:57:53,199:      pdf_renderer.py:  470: printSegment:  FAQ
+   DEBUG: 2026-08-10 21:57:53,200:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:53,202:      pdf_renderer.py:  470: printSegment: SELinux:
+   DEBUG: 2026-08-10 21:57:53,203:      pdf_renderer.py:  470: printSegment:  Must run 
+   DEBUG: 2026-08-10 21:57:53,205:      pdf_renderer.py:  470: printSegment: adb shell setenforce 0
+   DEBUG: 2026-08-10 21:57:53,206:      pdf_renderer.py:  470: printSegment:  after every reboot for HTP runtime
+   DEBUG: 2026-08-10 21:57:53,207:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:53,209:      pdf_renderer.py:  470: printSegment: FastRPC errors:
+   DEBUG: 2026-08-10 21:57:53,210:      pdf_renderer.py:  470: printSegment:  Check with 
+   DEBUG: 2026-08-10 21:57:53,212:      pdf_renderer.py:  470: printSegment: adb logcat | grep -i "fastrpc\|dsp\|htp"
+   DEBUG: 2026-08-10 21:57:53,213:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:53,214:      pdf_renderer.py:  470: printSegment: Missing .dlc files:
+   DEBUG: 2026-08-10 21:57:53,216:      pdf_renderer.py:  470: printSegment:  Verify they exist in 
+   DEBUG: 2026-08-10 21:57:53,217:      pdf_renderer.py:  470: printSegment: app/src/main/assets/
+   DEBUG: 2026-08-10 21:57:53,218:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:53,219:      pdf_renderer.py:  470: printSegment: SDK version mismatch:
+   DEBUG: 2026-08-10 21:57:53,220:      pdf_renderer.py:  470: printSegment:  Ensure 
+   DEBUG: 2026-08-10 21:57:53,221:      pdf_renderer.py:  470: printSegment: QAIRT_SDK_ROOT
+   DEBUG: 2026-08-10 21:57:53,222:      pdf_renderer.py:  470: printSegment:  points to v2.47.0.260601+
+   DEBUG: 2026-08-10 21:57:53,222:      pdf_renderer.py:  470: printSegment: l
+   DEBUG: 2026-08-10 21:57:53,223:      pdf_renderer.py:  470: printSegment: Quantization accuracy loss:
+   DEBUG: 2026-08-10 21:57:53,225:      pdf_renderer.py:  470: printSegment:  Use AIMET mixed precision → keep attention layers in FP16
+   DEBUG: 2026-08-10 21:57:53,240:      pdf_renderer.py:  470: printSegment: This document was compiled from the QIDK GitHub repository (https://github.com/qualcomm/qidk) and its official
+   DEBUG: 2026-08-10 21:57:53,245:      pdf_renderer.py:  470: printSegment: documentation portal (https://qualcomm.github.io/qidk). All information is from official Qualcomm sources as of
+   DEBUG: 2026-08-10 21:57:53,247:      pdf_renderer.py:  470: printSegment: August 2026.
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 0, [1, 'Qualcomm Innovators Development Kit (QIDK) — GitHub Repository Reference', 1, 87.2]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 1, [2, '1. What is QIDK?', 1, 191.20000000000002]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 2, [3, 'Key Highlights', 1, 278.4]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 3, [3, 'Supported Platforms (Verified)', 1, 415.19999999999993]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 4, [2, '2. Snapdragon SoC Architecture', 1, 504.39999999999986]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 5, [3, '2.1 Qualcomm Oryon CPU', 1, 567.5999999999998]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 6, [3, '2.2 Qualcomm Adreno GPU', 1, 644.3999999999997]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 7, [3, '2.3 Qualcomm Hexagon NPU ⭐ (Most Important for Project)', 2, 72.0]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 8, [3, '2.4 Qualcomm Spectra ISP', 2, 208.8]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 9, [3, '2.5 Qualcomm Sensing Hub', 2, 297.6]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 10, [3, '2.6 Connectivity Subsystem', 2, 374.4]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 11, [2, '3. Qualcomm AI Software Ecosystem', 2, 439.59999999999997]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 12, [3, '3.1 QAIRT (Qualcomm AI Runtime)', 2, 490.79999999999995]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 13, [4, 'SNPE (Snapdragon Neural Processing Engine)', 2, 549.1999999999999]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 14, [4, 'QNN (Qualcomm Neural Network)', 2, 645.1999999999999]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 15, [4, 'Genie (Generative AI Inference Engine)', 3, 92.0]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 16, [3, '3.2 AIMET (AI Model Efficiency Toolkit) ⭐⭐', 3, 164.4]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 17, [2, '4. Software Components ', 3, 385.6]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 18, [2, '5. Model Onboarding Workflow (7 Steps)', 3, 515.2]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 19, [3, 'Step 1: Architecture Feasibility ', 3, 566.4]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 20, [3, 'Step 2: Model Conversion ', 3, 655.1999999999999]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 21, [3, 'Step 3: Quantization, Accuracy Analysis ', 4, 164.4]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 22, [3, 'Step 4: Compilation ', 4, 577.1999999999999]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 23, [3, 'Step 5: Performance Profiling ', 4, 641.9999999999999]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 24, [3, 'Step 6: Runtime Integration', 5, 72.0]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 25, [3, 'Step 7: Validation ', 5, 136.8]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 26, [2, '6. Repository Structure ', 5, 238.00000000000003]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 27, [3, 'Directory Layout', 5, 271.2]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 28, [3, '6.1 Examples', 5, 419.99999999999994]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 29, [3, '6.2 Model Enablement ⭐⭐ (Critical for Project)', 5, 490.7999999999999]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 30, [3, '6.3 Solutions (End-to-End Ready-to-Run) ⭐', 5, 573.5999999999999]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 31, [3, '6.4 GenAI Solutions', 5, 680.3999999999999]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 32, [3, '6.5 Tools', 6, 98.4]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 33, [2, '7. Setup ', 6, 169.60000000000002]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 34, [3, 'Prerequisites', 6, 202.80000000000004]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 35, [3, 'Quick Start (Docker-Based) ⭐ Recommended', 6, 279.6]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 36, [3, 'Manual SDK Download', 6, 512.4]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 37, [3, 'Building ', 6, 601.1999999999999]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 38, [3, 'Runtime Selection (In-App)', 7, 200.4]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 39, [2, '8. Learning Resources', 7, 271.6]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 40, [3, 'Community', 7, 418.8]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 41, [2, '9. Direct Mapping to AQI Project Timeline', 7, 520.0]
+   DEBUG: 2026-08-10 21:57:53,248:      pdf_renderer.py:   53: 42, [2, '10. Troubleshooting ', 7, 667.5999999999999]
