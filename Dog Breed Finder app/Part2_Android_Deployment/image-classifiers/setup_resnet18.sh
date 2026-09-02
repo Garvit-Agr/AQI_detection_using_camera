@@ -7,8 +7,8 @@ mkdir -p resnet18
 cd resnet18
 
 # Copy the DLC model and labels we generated in Part 1
-cp ../../../Part1_Setup_and_Model_Conversion/model_float.dlc ./model.dlc
-cp ../../../Part1_Setup_and_Model_Conversion/imagenet_slim_labels.txt ./labels.txt 2>/dev/null || echo "Labels missing, skipping"
+cp ../../../Part1_AI_Model_Generation/model_float.dlc ./model.dlc
+cp ../../../Part1_AI_Model_Generation/imagenet_slim_labels.txt ./labels.txt 2>/dev/null || echo "Labels missing, skipping"
 
 # Create the zip file
 zip -r resnet18.zip ./*

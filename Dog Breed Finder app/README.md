@@ -11,7 +11,7 @@ We needed a pre-trained image classification model. PyTorch provides several ope
 through `torchvision.models`. We picked **ResNet-18** because it is lightweight (only 44 MB) and 
 well-suited for edge devices. We simply downloaded it from PyTorch Hub and exported it to ONNX format.
 
-**→ See:** `Part1_Setup_and_Model_Conversion/generate_baseline_model.py`
+**→ See:** `Part1_AI_Model_Generation/generate_baseline_model.py`
 
 ### Step 2: Converted the Model for the QIDK Board
 The QIDK board cannot run PyTorch models directly. Qualcomm provides a Docker-based SDK 
@@ -19,7 +19,7 @@ The QIDK board cannot run PyTorch models directly. Qualcomm provides a Docker-ba
 to convert our `.onnx` file into Qualcomm's `.dlc` format — which is the only format the 
 board understands.
 
-**→ See:** `Part1_Setup_and_Model_Conversion/QIDK_Setup_and_Baseline_Deployment.md`
+**→ See:** `Part1_AI_Model_Generation/QIDK_Setup_and_Baseline_Deployment.md`
 
 ### Step 3: Built the App Around Qualcomm's Black Box
 Qualcomm's QIDK GitHub repository (https://github.com/quic/qidk) provides several sample 
@@ -27,7 +27,7 @@ Android applications. We found their **Image Classifier** sample app, which alre
 the SNPE (Snapdragon Neural Processing Engine) integration code built-in. We took this Java code 
 as a complete "black box" and simply wrote a script to inject our ResNet-18 `.dlc` model into it.
 
-**→ See:** `Part3_Android_App/image-classifiers/` (Qualcomm's black-box app, configured for our model)
+**→ See:** `Part2_Android_Deployment/image-classifiers/` (Qualcomm's black-box app, configured for our model)
 
 ---
 
@@ -35,12 +35,12 @@ as a complete "black box" and simply wrote a script to inject our ResNet-18 `.dl
 
 ```
 Dog Breed Finder app/
-├── Part1_Setup_and_Model_Conversion/     # Download model + convert to DLC
+├── Part1_AI_Model_Generation/            # Download model + convert to DLC
 │   ├── generate_baseline_model.py        # Downloads ResNet-18 from PyTorch Hub
 │   ├── model_float.dlc                   # The converted model (ready for QIDK)
 │   └── QIDK_Setup_and_Baseline_Deployment.md  # Setup instructions
 │
-└── Part3_Android_App/                    # Qualcomm's sample app (used as a black box)
+└── Part2_Android_Deployment/             # Qualcomm's sample app (used as a black box)
     └── image-classifiers/                # Complete Android Studio project
 ```
 
