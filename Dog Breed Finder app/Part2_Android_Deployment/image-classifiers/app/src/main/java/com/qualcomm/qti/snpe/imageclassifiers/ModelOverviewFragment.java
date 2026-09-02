@@ -238,7 +238,7 @@ public class ModelOverviewFragment extends Fragment {
     public void setClassificationResult(String[] classificationResult) {
         if (classificationResult.length > 0) {
             mClassificationText.setText(
-                    String.format("%s: %s", classificationResult[0], classificationResult[1]));
+                    String.format("Prediction: %s", classificationResult[0]));
         } else {
             setClassificationHint();
         }
