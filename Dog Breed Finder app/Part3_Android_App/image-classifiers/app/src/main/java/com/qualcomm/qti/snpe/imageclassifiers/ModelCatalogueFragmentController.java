@@ -25,6 +25,7 @@ public class ModelCatalogueFragmentController extends
         add("alexnet");
         add("inception_v3");
         add("googlenet");
+        add("resnet18");
     }};
 
     private final Context mContext;

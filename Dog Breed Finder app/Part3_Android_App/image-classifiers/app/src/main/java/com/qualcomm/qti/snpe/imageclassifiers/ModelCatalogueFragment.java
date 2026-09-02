@@ -103,7 +103,7 @@ public class ModelCatalogueFragment extends Fragment {
         
         // Auto-start for beginner-friendly mode!
         for (Model m : models) {
-            if (m.name.equals("inception_v3")) {
+            if (m.name.equals("resnet18")) {
                 MainActivity.class.cast(getActivity()).displayModelOverview(m, mSwitch.isChecked());
                 break;
             }
