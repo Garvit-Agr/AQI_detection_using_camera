@@ -45,3 +45,11 @@ ENV/
 .vscode/
 *.swp
 *.swo
+
+# Large Binaries
+*.so
+*.bin
+*.data
+*.pth
+*.onnx
+Data/
