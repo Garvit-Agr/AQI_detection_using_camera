@@ -2,7 +2,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.CAMERA" />
-    <uses-feature android:name="android.hardware.camera2" />
+    <!-- Drive mode: vehicle speed from GPS (asked once at first start; without it the motion sensor is used) -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Drive mode, live camera: weather looked up automatically (Open-Meteo, ip-api for city location) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-feature android:name="android.hardware.camera2" android:required="false" />
+    <!-- Live camera: the ESP32 sensor node on the USB port (temperature, humidity, PM) -->
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
     <!--<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />-->
     <application
         android:configChanges="orientation|screenSize"
@@ -12,6 +19,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/AppTheme">
 
         <uses-native-library
@@ -33,6 +41,42 @@
         </activity>
         <activity android:name="com.qcom.aistack_objdetect.MainActivity"
             android:screenOrientation="portrait">
+        </activity>
+        <!-- Study tool, started over adb only (no launcher icon) -->
+        <activity android:name="com.qcom.aistack_objdetect.TtaStudyActivity"
+            android:screenOrientation="portrait"
+            android:exported="true" />
+        <!-- Latency test: one reading timed per stage, from memory and from the live camera -->
+        <activity android:name="com.qcom.aistack_objdetect.LatencyTestActivity"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:exported="true" />
+        <!-- Recorded drive: the dashcam's footage from memory through the model -->
+        <activity android:name="com.qcom.aistack_objdetect.RecordedDriveActivity"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:exported="true" />
+        <!-- Project demo: the fleet of buses mapping Hyderabad, and one bus in detail -->
+        <activity android:name="com.qcom.aistack_objdetect.DemoActivity"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:exported="true" />
+        <activity android:name="com.qcom.aistack_objdetect.DemoBusActivity"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:exported="false" />
+        <!-- Live pipeline: the camera feed through every stage, shown live -->
+        <activity android:name="com.qcom.aistack_objdetect.LivePipelineActivity"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:launchMode="singleTop"
+            android:exported="true" />
+        <!-- Drive mode runs on a dashboard: it must not restart when the screen wakes, locks or changes -->
+        <activity android:name="com.qcom.aistack_objdetect.DriveActivity"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:launchMode="singleTop"
+            android:exported="true">
         </activity>
     </application>
 

@@ -9,6 +9,8 @@
 #include <inttypes.h>
 
 #include <cstring>
+#include <map>
+#include <mutex>
 #include <fstream>
 #include <iostream>
 #include "android/log.h"
@@ -430,6 +432,34 @@ sample_app::StatusCode sample_app::QnnSampleApp::extractProfilingSubEvents(
   return StatusCode::SUCCESS;
 }
 
+namespace {
+struct ProfStat { double sum = 0; long n = 0; uint32_t unit = 0; };
+std::mutex g_profMtx;
+std::map<std::string, ProfStat> g_prof;            // key: identifier|unit
+std::vector<std::string> g_profOrder;              // first-seen order, so the report follows the graph
+}
+
+std::string sample_app::profileReport() {
+  std::lock_guard<std::mutex> lock(g_profMtx);
+  std::string out = "event,unit,executions,average\n";
+  static const char* units[] = {"", "us", "bytes", "cycles", "count", "object", "none"};
+  for (const auto& key : g_profOrder) {
+    const ProfStat& s = g_prof[key];
+    std::string name = key.substr(0, key.rfind('|'));
+    for (auto& c : name) if (c == ',') c = ';';
+    char row[64];
+    snprintf(row, sizeof(row), ",%s,%ld,%.1f\n", s.unit < 7 ? units[s.unit] : "backend", s.n, s.n ? s.sum / s.n : 0.0);
+    out += name + row;
+  }
+  return out;
+}
+
+void sample_app::profileReset() {
+  std::lock_guard<std::mutex> lock(g_profMtx);
+  g_prof.clear();
+  g_profOrder.clear();
+}
+
 sample_app::StatusCode sample_app::QnnSampleApp::extractProfilingEvent(
     QnnProfile_EventId_t profileEventId) {
   QnnProfile_EventData_t eventData;
@@ -438,6 +468,14 @@ sample_app::StatusCode sample_app::QnnSampleApp::extractProfilingEvent(
 //    LOGE("Failure in profile get event type.");
     return StatusCode::FAILURE;
   }
+  std::string key = std::string(eventData.identifier ? eventData.identifier : "event " + std::to_string(eventData.type))
+                    + "|" + std::to_string(eventData.unit);
+  std::lock_guard<std::mutex> lock(g_profMtx);
+  auto it = g_prof.find(key);
+  if (it == g_prof.end()) { g_profOrder.push_back(key); it = g_prof.emplace(key, ProfStat{}).first; }
+  it->second.sum += (double) eventData.value;
+  it->second.n++;
+  it->second.unit = eventData.unit;
   return StatusCode::SUCCESS;
 }
 
@@ -507,6 +545,27 @@ sample_app::StatusCode fillDims(std::vector<size_t>& dims,uint32_t* inDimensions
   dims.push_back(inDimensions[r]);
   }
   return sample_app::StatusCode::SUCCESS;
+}
+
+// float -> IEEE half, rounded to nearest even (inputs of FP16 graphs)
+static uint16_t floatToHalf(float f) {
+    uint32_t x; memcpy(&x, &f, 4);
+    uint32_t sign = (x >> 16) & 0x8000;
+    int32_t exp = (int32_t) ((x >> 23) & 0xFF) - 127 + 15;
+    uint32_t man = x & 0x7FFFFF;
+    if (((x >> 23) & 0xFF) == 0xFF) return (uint16_t) (sign | 0x7C00 | (man ? 0x200 : 0));   // inf / nan
+    if (exp >= 31) return (uint16_t) (sign | 0x7C00);                                          // too big: inf
+    if (exp <= 0) {                                                                             // subnormal or 0
+        if (exp < -10) return (uint16_t) sign;
+        man |= 0x800000;
+        uint32_t shift = (uint32_t) (14 - exp);
+        uint32_t h = man >> shift, rem = man & ((1u << shift) - 1), half = 1u << (shift - 1);
+        if (rem > half || (rem == half && (h & 1))) h++;
+        return (uint16_t) (sign | h);
+    }
+    uint32_t h = sign | ((uint32_t) exp << 10) | (man >> 13), rem = man & 0x1FFF;
+    if (rem > 0x1000 || (rem == 0x1000 && (h & 1))) h++;                                     // may carry into exp: fine
+    return (uint16_t) h;
 }
 
 sample_app::StatusCode copyFromFloatToNative(float* floatBuffer,
@@ -630,6 +689,13 @@ sample_app::StatusCode copyFromFloatToNative(float* floatBuffer,
                    floatBuffer,
                    datautil::calculateElementCount(dims) * sizeof(float));
             break;
+
+        case QNN_DATATYPE_FLOAT_16: {          // FP16 models (Transformer + ML on the GPU)
+            uint16_t* out = static_cast<uint16_t*>(QNN_TENSOR_GET_CLIENT_BUF(tensor).data);
+            size_t n = datautil::calculateElementCount(dims);
+            for (size_t i = 0; i < n; i++) out[i] = floatToHalf(floatBuffer[i]);
+            break;
+        }
 
         default:
             QNN_ERROR("Datatype not supported yet! Type = %d", (int)QNN_TENSOR_GET_DATA_TYPE(tensor));
@@ -985,9 +1051,20 @@ sample_app::StatusCode sample_app::QnnSampleApp::deinitialize() {
 
 
 
+// Frees the input/output tensors set up for one run when it goes out of scope (on every return path).
+// Without it each model run leaked its tensors (~1.2 MB), which filled the memory during a benchmark.
+namespace {
+struct TensorTeardown {
+    iotensor::IOTensor& io;
+    Qnn_Tensor_t*& in;
+    Qnn_Tensor_t*& out;
+    size_t nIn, nOut;
+    ~TensorTeardown() { io.tearDownInputAndOutputTensors(in, out, nIn, nOut); }
+};
+}
+
 sample_app::StatusCode sample_app::QnnSampleApp::executeAQIGraphs(std::vector<float32_t*> input_buffers, float32_t* output_buffer, std::vector<size_t>& output_dims) {
     auto returnStatus = StatusCode::SUCCESS;
-    __android_log_print(ANDROID_LOG_ERROR, "QNN", "Entering executeAQIGraphs. m_graphsCount=%u, m_graphsInfo=%p", m_graphsCount, m_graphsInfo);
     
     if (m_graphsCount == 0 || m_graphsInfo == nullptr) {
         __android_log_print(ANDROID_LOG_ERROR, "QNN", "Invalid m_graphsCount or m_graphsInfo");
@@ -995,10 +1072,8 @@ sample_app::StatusCode sample_app::QnnSampleApp::executeAQIGraphs(std::vector<fl
     }
     
     for (size_t graphIdx = 0; graphIdx < m_graphsCount; graphIdx++) {
-        __android_log_print(ANDROID_LOG_ERROR, "QNN", "Processing graphIdx=%zu", graphIdx);
         
         auto graphInfo = (*m_graphsInfo)[graphIdx];
-        __android_log_print(ANDROID_LOG_ERROR, "QNN", "graphInfo: numInputTensors=%u, numOutputTensors=%u", graphInfo.numInputTensors, graphInfo.numOutputTensors);
         
         Qnn_Tensor_t* inputs = nullptr;
         Qnn_Tensor_t* outputs = nullptr;
@@ -1012,9 +1087,9 @@ sample_app::StatusCode sample_app::QnnSampleApp::executeAQIGraphs(std::vector<fl
             __android_log_print(ANDROID_LOG_ERROR, "QNN", "inputs or outputs is nullptr");
             return StatusCode::FAILURE;
         }
+        TensorTeardown teardown{m_ioTensor, inputs, outputs, graphInfo.numInputTensors, graphInfo.numOutputTensors};
         
         auto inputCount = graphInfo.numInputTensors;
-        __android_log_print(ANDROID_LOG_ERROR, "QNN", "inputCount=%u, expected size=%zu", inputCount, input_buffers.size());
         
         if (inputCount != input_buffers.size()) {
             __android_log_print(ANDROID_LOG_ERROR, "QNN", "input count mismatch");
@@ -1028,8 +1103,6 @@ sample_app::StatusCode sample_app::QnnSampleApp::executeAQIGraphs(std::vector<fl
                 return returnStatus;
             }
         }
-        
-        __android_log_print(ANDROID_LOG_ERROR, "QNN", "Calling graphExecute");
         Qnn_ErrorHandle_t executeStatus = m_qnnFunctionPointers.qnnInterface.graphExecute(
             graphInfo.graph, inputs, graphInfo.numInputTensors,
             outputs, graphInfo.numOutputTensors, m_profileBackendHandle, nullptr);
@@ -1046,6 +1119,74 @@ sample_app::StatusCode sample_app::QnnSampleApp::executeAQIGraphs(std::vector<fl
                 output_buffer[i] = in_buf[i];
             }
         }
+    }
+    return StatusCode::SUCCESS;
+}
+
+
+// Multi-output variant used by the Transformer + ML model (aqi_logits, season_logits, time_logits, last_token).
+// Every output tensor is converted to float (handles float32/float16/quantized types) and returned with its name.
+static float halfToFloat(uint16_t h) {
+    uint32_t sign = (h >> 15) & 1, exp = (h >> 10) & 0x1F, man = h & 0x3FF, bits;
+    if (exp == 0) {
+        if (man == 0) bits = sign << 31;
+        else { exp = 1; while (!(man & 0x400)) { man <<= 1; exp--; } man &= 0x3FF; bits = (sign << 31) | ((exp + 112) << 23) | (man << 13); }
+    } else if (exp == 31) bits = (sign << 31) | 0x7F800000 | (man << 13);
+    else bits = (sign << 31) | ((exp + 112) << 23) | (man << 13);
+    float f; memcpy(&f, &bits, 4); return f;
+}
+
+sample_app::StatusCode sample_app::QnnSampleApp::executeAQIGraphsMulti(std::vector<float32_t*> input_buffers,
+                                                                       std::vector<std::string>& outputNames,
+                                                                       std::vector<std::vector<float>>& outputData) {
+    if (m_graphsCount == 0 || m_graphsInfo == nullptr) return StatusCode::FAILURE;
+    auto graphInfo = (*m_graphsInfo)[0];
+    Qnn_Tensor_t* inputs = nullptr;
+    Qnn_Tensor_t* outputs = nullptr;
+    if (iotensor::StatusCode::SUCCESS != m_ioTensor.setupInputAndOutputTensors(&inputs, &outputs, graphInfo)) {
+        __android_log_print(ANDROID_LOG_ERROR, "QNN", "Multi: setupInputAndOutputTensors failed");
+        return StatusCode::FAILURE;
+    }
+    if (nullptr == inputs || nullptr == outputs) return StatusCode::FAILURE;
+    TensorTeardown teardown{m_ioTensor, inputs, outputs, graphInfo.numInputTensors, graphInfo.numOutputTensors};
+    if (graphInfo.numInputTensors != input_buffers.size()) {
+        __android_log_print(ANDROID_LOG_ERROR, "QNN", "Multi: input count mismatch (%u vs %zu)", graphInfo.numInputTensors, input_buffers.size());
+        return StatusCode::FAILURE;
+    }
+    for (size_t i = 0; i < input_buffers.size(); i++) {
+        if (StatusCode::SUCCESS != copyFromFloatToNative(input_buffers[i], &inputs[i])) return StatusCode::FAILURE;
+    }
+    Qnn_ErrorHandle_t execErr = m_qnnFunctionPointers.qnnInterface.graphExecute(
+            graphInfo.graph, inputs, graphInfo.numInputTensors, outputs, graphInfo.numOutputTensors, m_profileBackendHandle, nullptr);
+    if (QNN_GRAPH_NO_ERROR != execErr) {
+        __android_log_print(ANDROID_LOG_ERROR, "QNN", "Multi: graphExecute failed, error=%" PRIu64, (uint64_t)execErr);
+        return StatusCode::FAILURE;
+    }
+    if (ProfilingLevel::OFF != m_profilingLevel) extractBackendProfilingInfo(m_profileBackendHandle);
+    outputNames.clear();
+    outputData.clear();
+    for (uint32_t o = 0; o < graphInfo.numOutputTensors; o++) {
+        Qnn_Tensor_t* t = &outputs[o];
+        std::vector<size_t> dims;
+        fillDims(dims, QNN_TENSOR_GET_DIMENSIONS(t), QNN_TENSOR_GET_RANK(t));
+        size_t n = datautil::calculateElementCount(dims);
+        std::vector<float> v(n, 0.f);
+        void* raw = QNN_TENSOR_GET_CLIENT_BUF(t).data;
+        auto q = QNN_TENSOR_GET_QUANT_PARAMS(t).scaleOffsetEncoding;
+        switch (QNN_TENSOR_GET_DATA_TYPE(t)) {
+            case QNN_DATATYPE_FLOAT_32: memcpy(v.data(), raw, n * sizeof(float)); break;
+            case QNN_DATATYPE_FLOAT_16: for (size_t i = 0; i < n; i++) v[i] = halfToFloat(static_cast<uint16_t*>(raw)[i]); break;
+            case QNN_DATATYPE_UFIXED_POINT_8:  datautil::tfNToFloat<uint8_t>(v.data(), static_cast<uint8_t*>(raw), q.offset, q.scale, n); break;
+            case QNN_DATATYPE_UFIXED_POINT_16: datautil::tfNToFloat<uint16_t>(v.data(), static_cast<uint16_t*>(raw), q.offset, q.scale, n); break;
+            case QNN_DATATYPE_SFIXED_POINT_8:  for (size_t i = 0; i < n; i++) v[i] = (static_cast<int8_t*>(raw)[i] + q.offset) * q.scale; break;
+            case QNN_DATATYPE_SFIXED_POINT_16: for (size_t i = 0; i < n; i++) v[i] = (static_cast<int16_t*>(raw)[i] + q.offset) * q.scale; break;
+            default:
+                __android_log_print(ANDROID_LOG_ERROR, "QNN", "Multi: unsupported output dtype %d", (int)QNN_TENSOR_GET_DATA_TYPE(t));
+                return StatusCode::FAILURE;
+        }
+        const char* nm = QNN_TENSOR_GET_NAME(t);
+        outputNames.push_back(nm ? nm : "");
+        outputData.push_back(std::move(v));
     }
     return StatusCode::SUCCESS;
 }

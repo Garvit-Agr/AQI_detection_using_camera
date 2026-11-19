@@ -519,6 +519,7 @@ iotensor::StatusCode iotensor::IOTensor::allocateBuffer(uint8_t** buffer,
       break;
 
     case QNN_DATATYPE_UINT_16:
+    case QNN_DATATYPE_FLOAT_16:
     case QNN_DATATYPE_UFIXED_POINT_16:
       QNN_DEBUG("allocating uint16_t buffer");
       returnStatus = allocateBuffer<uint16_t>(reinterpret_cast<uint16_t**>(buffer), elementCount);

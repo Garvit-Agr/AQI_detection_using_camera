@@ -55,6 +55,8 @@ class QnnSampleApp {
 
   StatusCode executeGraphs(float32_t* input_buffer,cv::Mat output_buffer[2],std::vector<size_t> output_dims[2]);
   StatusCode executeAQIGraphs(std::vector<float32_t*> input_buffers, float32_t* output_buffer, std::vector<size_t>& output_dims);
+  // Runs the graph and returns EVERY output tensor (dequantized to float) together with its name.
+  StatusCode executeAQIGraphsMulti(std::vector<float32_t*> input_buffers, std::vector<std::string>& outputNames, std::vector<std::vector<float>>& outputData);
 
   StatusCode registerOpPackages();
 
@@ -124,6 +126,11 @@ class QnnSampleApp {
   Qnn_BackendHandle_t m_backendHandle = nullptr;
   Qnn_DeviceHandle_t m_deviceHandle   = nullptr;
 };
+
+// Profile of the AQI model runs while profiling is on: every QNN profile event (per-op HTP cycles, accelerator time,
+// ...) summed over the executions. One CSV row per event: identifier, unit, executions seen, average value.
+std::string profileReport();
+void profileReset();
 }  // namespace sample_app
 }  // namespace tools
 }  // namespace qnn

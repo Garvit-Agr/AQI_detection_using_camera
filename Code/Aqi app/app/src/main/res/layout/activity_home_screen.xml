@@ -1,268 +1,553 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen in the iOS "inset grouped" style: large title, grey section headers, white rounded groups -->
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/scroll_view"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/page_bg"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp"
-        android:gravity="center_horizontal">
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:paddingBottom="40dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="AQI Detection App (QIDK)"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="24dp"/>
+        <TextView style="@style/LargeTitle" android:text="Air Quality" />
 
-    <!-- Model Selection row -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:layout_marginBottom="24dp">
-        
+        <!-- ============ Drive mode ============ -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/IosCard"
+            android:layout_marginTop="20dp">
+            <LinearLayout
+                android:id="@+id/btn_drive_mode"
+                style="@style/Row"
+                android:background="@drawable/bg_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:minHeight="64dp">
+                <TextView
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="14dp"
+                    android:background="@drawable/bg_icon_green"
+                    android:gravity="center"
+                    android:text="▶"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView style="@style/RowTitle" android:text="Drive mode" android:textStyle="bold" />
+                </LinearLayout>
+                <TextView style="@style/Chevron" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ============ Live pipeline ============ -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/IosCard"
+            android:layout_marginTop="12dp">
+            <LinearLayout
+                android:id="@+id/btn_live_pipeline"
+                style="@style/Row"
+                android:background="@drawable/bg_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:minHeight="64dp">
+                <TextView
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="14dp"
+                    android:background="@drawable/bg_icon_blue"
+                    android:gravity="center"
+                    android:text="●"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView style="@style/RowTitle" android:text="Live pipeline" android:textStyle="bold" />
+                    <TextView style="@style/RowSubtitle" android:text="Camera → last 5 frames → NPU, live" />
+                </LinearLayout>
+                <TextView style="@style/Chevron" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ============ Project demo ============ -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/IosCard"
+            android:layout_marginTop="12dp">
+            <LinearLayout
+                android:id="@+id/btn_project_demo"
+                style="@style/Row"
+                android:background="@drawable/bg_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:minHeight="64dp">
+                <TextView
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="14dp"
+                    android:background="@drawable/bg_icon_blue"
+                    android:gravity="center"
+                    android:text="▶"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView style="@style/RowTitle" android:text="Project demo" android:textStyle="bold" />
+                    <TextView style="@style/RowSubtitle" android:text="Live AQI map of Hyderabad from 13 buses" />
+                </LinearLayout>
+                <TextView style="@style/Chevron" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ============ Recorded drive, latency test ============ -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/IosCard"
+            android:layout_marginTop="12dp">
+            <LinearLayout
+                android:id="@+id/btn_recorded_drive"
+                style="@style/Row"
+                android:background="@drawable/bg_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:minHeight="64dp">
+                <TextView
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="14dp"
+                    android:background="@drawable/bg_icon_blue"
+                    android:gravity="center"
+                    android:text="▤"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView style="@style/RowTitle" android:text="Recorded drive" android:textStyle="bold" />
+                    <TextView style="@style/RowSubtitle" android:text="Dashcam footage from memory → NPU" />
+                </LinearLayout>
+                <TextView style="@style/Chevron" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/IosCard"
+            android:layout_marginTop="12dp">
+            <LinearLayout
+                android:id="@+id/btn_latency_test"
+                style="@style/Row"
+                android:background="@drawable/bg_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:minHeight="64dp">
+                <TextView
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="14dp"
+                    android:background="@drawable/bg_icon_blue"
+                    android:gravity="center"
+                    android:text="⏱"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView style="@style/RowTitle" android:text="Latency test" android:textStyle="bold" />
+                    <TextView style="@style/RowSubtitle" android:text="Memory vs live camera, time per stage" />
+                </LinearLayout>
+                <TextView style="@style/Chevron" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ============ Model ============ -->
+        <TextView style="@style/SectionHeader" android:text="Model" />
+        <com.google.android.material.card.MaterialCardView style="@style/IosCard">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout style="@style/Row">
+                    <TextView style="@style/RowTitle" android:text="Model" />
+                    <Spinner
+                        android:id="@+id/model_spinner"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:popupBackground="@drawable/bg_popup"
+                        android:spinnerMode="dropdown" />
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:contentDescription="Choose"
+                        android:src="@drawable/ic_chevron_updown" />
+                </LinearLayout>
+                <View style="@style/RowSeparator" android:visibility="gone" />
+
+                <!-- Hidden: "Run on" (Options) picks the processor; kept so the existing code can still read it -->
+                <LinearLayout
+                    android:id="@+id/row_processor"
+                    style="@style/Row"
+                    android:visibility="gone"
+                    android:orientation="vertical"
+                    android:gravity="start">
+                    <TextView style="@style/RowTitle" android:text="Processor" android:layout_marginBottom="8dp" />
+                    <RadioGroup
+                        android:id="@+id/seg_backend"
+                        style="@style/SegmentTrack"
+                        android:checkedButton="@+id/rb_npu">
+                        <RadioButton android:id="@+id/rb_npu" style="@style/Segment" android:text="NPU" />
+                        <RadioButton android:id="@+id/rb_gpu" style="@style/Segment" android:text="GPU" />
+                        <RadioButton android:id="@+id/rb_cpu" style="@style/Segment" android:text="CPU" />
+                    </RadioGroup>
+                </LinearLayout>
+                <View android:id="@+id/sep_processor" style="@style/RowSeparator" android:visibility="gone" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ============ What to do: each shows only the parts it needs ============ -->
+        <TextView style="@style/SectionHeader" android:text="Task" />
+        <com.google.android.material.card.MaterialCardView style="@style/IosCard">
+            <LinearLayout style="@style/Row">
+                <RadioGroup
+                    android:id="@+id/seg_task"
+                    style="@style/SegmentTrack"
+                    android:checkedButton="@+id/rb_task_run">
+                    <RadioButton android:id="@+id/rb_task_run" style="@style/Segment" android:text="Run model" />
+                    <RadioButton android:id="@+id/rb_task_random" style="@style/Segment" android:text="Random image" />
+                    <RadioButton android:id="@+id/rb_task_bench" style="@style/Segment" android:text="Benchmark" />
+                </RadioGroup>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Photos and weather: picked by hand (Run model) or filled from the dataset (Random image) -->
         <LinearLayout
+            android:id="@+id/input_sections"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:weightSum="2"
-            android:baselineAligned="false">
-            
+            android:orientation="vertical">
+
+        <!-- ============ Images ============ -->
+        <TextView style="@style/SectionHeader" android:text="Camera images" />
+        <com.google.android.material.card.MaterialCardView style="@style/IosCard">
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:orientation="vertical">
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/tile_front"
+                        android:layout_width="match_parent"
+                        android:layout_height="112dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardBackgroundColor="@color/tile_bg"
+                        app:cardCornerRadius="10dp"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:gravity="center"
+                            android:text="＋\nFront photo"
+                            android:textColor="@color/ios_blue"
+                            android:textSize="14sp" />
+                        <ImageView
+                            android:id="@+id/iv_front"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="Front camera image"
+                            android:scaleType="centerCrop" />
+                    </com.google.android.material.card.MaterialCardView>
+                    <TextView style="@style/RowSubtitle" android:layout_gravity="center_horizontal" android:layout_marginTop="6dp" android:text="Front" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:orientation="vertical">
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/tile_rear"
+                        android:layout_width="match_parent"
+                        android:layout_height="112dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardBackgroundColor="@color/tile_bg"
+                        app:cardCornerRadius="10dp"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:gravity="center"
+                            android:text="＋\nRear photo"
+                            android:textColor="@color/ios_blue"
+                            android:textSize="14sp" />
+                        <ImageView
+                            android:id="@+id/iv_rear"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="Rear camera image"
+                            android:scaleType="centerCrop" />
+                    </com.google.android.material.card.MaterialCardView>
+                    <TextView style="@style/RowSubtitle" android:layout_gravity="center_horizontal" android:layout_marginTop="6dp" android:text="Rear" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ============ Weather ============ -->
+        <TextView style="@style/SectionHeader" android:text="Weather" />
+        <com.google.android.material.card.MaterialCardView style="@style/IosCard">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:orientation="vertical">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Select Model:"
-                    android:textSize="16sp"
-                    android:paddingBottom="4dp"/>
-                <Spinner
-                    android:id="@+id/model_spinner"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
-            </LinearLayout>
 
+                <LinearLayout style="@style/Row">
+                    <TextView style="@style/RowTitle" android:text="Temperature" />
+                    <EditText
+                        android:id="@+id/et_temp"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:gravity="end"
+                        android:hint="28"
+                        android:inputType="numberDecimal|numberSigned"
+                        android:textColor="@color/text_main"
+                        android:textColorHint="#C4C4C7"
+                        android:textSize="16sp" />
+                    <TextView style="@style/RowValue" android:layout_marginStart="4dp" android:text="°C" />
+                </LinearLayout>
+                <View style="@style/RowSeparator" />
+
+                <LinearLayout style="@style/Row">
+                    <TextView style="@style/RowTitle" android:text="Humidity" />
+                    <EditText
+                        android:id="@+id/et_hum"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:gravity="end"
+                        android:hint="50"
+                        android:inputType="numberDecimal"
+                        android:textColor="@color/text_main"
+                        android:textColorHint="#C4C4C7"
+                        android:textSize="16sp" />
+                    <TextView style="@style/RowValue" android:layout_marginStart="4dp" android:text="%" />
+                </LinearLayout>
+                <View style="@style/RowSeparator" />
+
+                <LinearLayout
+                    style="@style/Row"
+                    android:orientation="vertical"
+                    android:gravity="start">
+                    <TextView style="@style/RowTitle" android:text="Time of day" android:layout_marginBottom="8dp" />
+                    <RadioGroup
+                        android:id="@+id/tg_day"
+                        style="@style/SegmentTrack"
+                        android:checkedButton="@+id/btn_day">
+                        <RadioButton android:id="@+id/btn_day" style="@style/Segment" android:text="Day" />
+                        <RadioButton android:id="@+id/btn_night" style="@style/Segment" android:text="Night" />
+                    </RadioGroup>
+                </LinearLayout>
+                <View style="@style/RowSeparator" />
+
+                <LinearLayout
+                    style="@style/Row"
+                    android:orientation="vertical"
+                    android:gravity="start">
+                    <TextView style="@style/RowTitle" android:text="Season" android:layout_marginBottom="8dp" />
+                    <RadioGroup
+                        android:id="@+id/tg_season"
+                        style="@style/SegmentTrack"
+                        android:checkedButton="@+id/btn_monsoon">
+                        <RadioButton android:id="@+id/btn_summer" style="@style/Segment" android:text="Summer" />
+                        <RadioButton android:id="@+id/btn_winter" style="@style/Segment" android:text="Winter" />
+                        <RadioButton android:id="@+id/btn_monsoon" style="@style/Segment" android:text="Monsoon" />
+                    </RadioGroup>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+
+        <!-- ============ Options ============ -->
+        <TextView style="@style/SectionHeader" android:text="Options" />
+        <com.google.android.material.card.MaterialCardView style="@style/IosCard">
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:paddingLeft="8dp">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Select Processor:"
-                    android:textSize="16sp"
-                    android:paddingBottom="4dp"/>
-                <Spinner
-                    android:id="@+id/backend_spinner"
+                android:orientation="vertical">
+
+                <LinearLayout style="@style/Row">
+                    <TextView style="@style/RowTitle" android:text="Run on" />
+                    <Spinner
+                        android:id="@+id/pipeline_spinner"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:popupBackground="@drawable/bg_popup"
+                        android:spinnerMode="dropdown" />
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:contentDescription="Choose"
+                        android:src="@drawable/ic_chevron_updown" />
+                </LinearLayout>
+
+                <!-- Only for the modes that use the NPU (NPU, NPU + CPU, NPU + GPU + CPU) -->
+                <LinearLayout
+                    android:id="@+id/row_power"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <View style="@style/RowSeparator" />
+                <LinearLayout
+                    style="@style/Row"
+                    android:orientation="vertical"
+                    android:gravity="start">
+                    <TextView style="@style/RowTitle" android:text="NPU power mode" android:layout_marginBottom="8dp" />
+                    <RadioGroup
+                        android:id="@+id/seg_power"
+                        style="@style/SegmentTrack"
+                        android:checkedButton="@+id/rb_auto">
+                        <RadioButton android:id="@+id/rb_auto" style="@style/Segment" android:text="Auto" />
+                        <RadioButton android:id="@+id/rb_burst" style="@style/Segment" android:text="Burst" />
+                        <RadioButton android:id="@+id/rb_saver" style="@style/Segment" android:text="Power saver" />
+                    </RadioGroup>
+                </LinearLayout>
+
+                <!-- Auto only: the NPU temperature at which Burst gives way to Power saver (from now's temperature to 100 °C) -->
+                <LinearLayout
+                    android:id="@+id/row_cutoff"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <View style="@style/RowSeparator" />
+                    <LinearLayout
+                        style="@style/Row"
+                        android:orientation="vertical"
+                        android:gravity="start">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+                            <TextView style="@style/RowTitle" android:text="Power saver at" />
+                            <TextView
+                                android:id="@+id/tv_cutoff"
+                                style="@style/RowValue"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:gravity="end"
+                                android:text="90 °C" />
+                        </LinearLayout>
+                        <SeekBar
+                            android:id="@+id/sb_cutoff"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp" />
+                        <TextView
+                            android:id="@+id/tv_cutoff_range"
+                            style="@style/RowSubtitle"
+                            android:text="now 40 °C · max 100 °C" />
+                    </LinearLayout>
+                </LinearLayout>
+                </LinearLayout>
             </LinearLayout>
-        </LinearLayout>
-    </LinearLayout>
-    
+        </com.google.android.material.card.MaterialCardView>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:layout_marginBottom="16dp">
-        
-        <Button
-            android:id="@+id/btn_select_front"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Select Front Image"
-            android:layout_marginRight="8dp"/>
-            
-        <Button
-            android:id="@+id/btn_select_rear"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Select Rear Image" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginBottom="24dp">
-        
-        <ImageView
-            android:id="@+id/iv_front"
-            android:layout_width="0dp"
-            android:layout_height="150dp"
-            android:layout_weight="1"
-            android:scaleType="centerCrop"
-            android:background="#DDDDDD"
-            android:layout_marginRight="4dp"/>
-            
-        <ImageView
-            android:id="@+id/iv_rear"
-            android:layout_width="0dp"
-            android:layout_height="150dp"
-            android:layout_weight="1"
-            android:scaleType="centerCrop"
-            android:background="#DDDDDD"
-            android:layout_marginLeft="4dp"/>
-    </LinearLayout>
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Weather Metadata (Optional):"
-        android:textSize="16sp"
-        android:paddingBottom="8dp"/>
-        
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginBottom="16dp">
-        
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginRight="4dp">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Temp"
-                android:textSize="12sp"
-                android:textColor="#555555"
-                android:layout_marginLeft="4dp"/>
-            <EditText
-                android:id="@+id/et_temp"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="25.0"
-                android:inputType="numberDecimal|numberSigned"/>
-        </LinearLayout>
-            
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginLeft="4dp">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Hum"
-                android:textSize="12sp"
-                android:textColor="#555555"
-                android:layout_marginLeft="4dp"/>
-            <EditText
-                android:id="@+id/et_hum"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="60.0"
-                android:inputType="numberDecimal"/>
-        </LinearLayout>
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginBottom="24dp">
-            
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginRight="4dp">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Day/Night"
-                android:textSize="12sp"
-                android:textColor="#555555"
-                android:layout_marginLeft="4dp"/>
-            <Spinner
-                android:id="@+id/spinner_day"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
-        </LinearLayout>
-            
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginLeft="4dp">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Season"
-                android:textSize="12sp"
-                android:textColor="#555555"
-                android:layout_marginLeft="4dp"/>
-            <Spinner
-                android:id="@+id/spinner_season"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
-        </LinearLayout>
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center">
-
-        <Button
+        <!-- ============ Go: one button, the one for the chosen task ============ -->
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_run_model"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginRight="8dp"
-            android:text="Run AQI Model" />
-            
-        <Button
-            android:id="@+id/btn_test_random"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Test Random Dataset Image" />
-    </LinearLayout>
-    
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:layout_marginTop="8dp">
+            style="@style/IosFilledButton"
+            android:layout_marginTop="18dp"
+            android:text="Run model" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_test_random"
+            style="@style/IosFilledButton"
+            android:layout_marginTop="18dp"
+            android:text="Load random image and run"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_benchmark_accuracy"
+            style="@style/IosFilledButton"
+            android:layout_marginTop="18dp"
+            android:text="Benchmark on test set"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_clear_data"
+            style="@style/IosTextButton"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:backgroundTint="#d32f2f"
-            android:textColor="#ffffff"
-            android:text="Clear All Data" />
+            android:layout_height="44dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp"
+            android:text="Clear"
+            android:textColor="@color/ios_red" />
+
+        <!-- ============ Result ============ -->
+        <TextView style="@style/SectionHeader" android:layout_marginTop="12dp" android:text="Result" />
+        <com.google.android.material.card.MaterialCardView style="@style/IosCard">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/tv_result"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Choose images and run the model."
+                    android:textColor="@color/text_muted"
+                    android:textSize="15sp" />
+
+                <!-- Filled from code by ResultView -->
+                <LinearLayout
+                    android:id="@+id/result_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
     </LinearLayout>
-        
-    <TextView
-        android:id="@+id/tv_result"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="Result will appear here..."
-        android:textSize="18sp"
-        android:textAlignment="center"/>
-</LinearLayout>
 </ScrollView>

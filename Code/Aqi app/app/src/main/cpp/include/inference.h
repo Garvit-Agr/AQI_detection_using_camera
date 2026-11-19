@@ -14,6 +14,8 @@
 
 extern std::mutex mtx;
 extern std::unique_ptr<qnn::tools::sample_app::QnnSampleApp> app;
+extern std::mutex mtx2;                                              // second instance (GPU next to NPU)
+extern std::unique_ptr<qnn::tools::sample_app::QnnSampleApp> app2;
 #define  LOG_TAG    "QNN_INF"
 #define  LOGI(...)  __android_log_print(ANDROID_LOG_INFO,LOG_TAG,__VA_ARGS__)
 #define  LOGE(...)  __android_log_print(ANDROID_LOG_ERROR,LOG_TAG,__VA_ARGS__)
@@ -21,5 +23,8 @@ std::string build_network(const char * modelPath, const char * backEndPath, char
 bool SetAdspLibraryPath(std::string nativeLibPath);
 bool executeModel(cv::Mat &img, int orig_width, int orig_height, int &numberofobj, std::vector<std::vector<float>> &BB_coords, std::vector<std::string> &BB_names, Model *modelobj);
 bool deinitQNN();
+std::string build_network_secondary(const char * modelPath, const char * backEndPath);
+bool deinitSecondary();
+bool setPerfProfileLive(const std::string& perfLevel);
 
 #endif //OBJECTDETECTION_INFERENCE_H

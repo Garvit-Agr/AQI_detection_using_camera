@@ -1,6 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- iOS system colours (light mode), so the app looks like an iPhone app -->
 <resources>
-    <color name="colorPrimary">#008577</color>
-    <color name="colorPrimaryDark">#00574B</color>
-    <color name="colorAccent">#D81B60</color>
+    <color name="ios_blue">#007AFF</color>
+    <color name="ios_green">#34C759</color>
+    <color name="ios_red">#FF3B30</color>
+    <color name="ios_orange">#FF9500</color>
+    <color name="ios_yellow">#FFCC00</color>
+    <color name="ios_teal">#30B0C7</color>
+    <color name="ios_indigo">#5856D6</color>
+    <color name="ios_purple">#AF52DE</color>
+    <color name="ios_gray">#8E8E93</color>
+    <color name="ios_blue_tint">#E5F1FF</color>     <!-- "tinted" button background -->
+    <color name="ios_fill">#EEEEF0</color>          <!-- segmented control track, image tiles -->
+    <color name="ios_switch_off">#E9E9EB</color>
+    <color name="separator">#D9D9DE</color>
+    <color name="section_header">#6D6D72</color>
+
+    <!-- Names used across the app -->
+    <color name="colorPrimary">@color/ios_blue</color>
+    <color name="colorPrimaryDark">@color/page_bg</color>
+    <color name="colorAccent">@color/ios_blue</color>
+    <color name="page_bg">#F2F2F7</color>           <!-- systemGroupedBackground -->
+    <color name="card_bg">#FFFFFF</color>
+    <color name="card_stroke">@color/separator</color>
+    <color name="tile_bg">@color/ios_fill</color>
+    <color name="text_main">#000000</color>
+    <color name="text_muted">@color/ios_gray</color>
+    <color name="ok_green">#248A3D</color>
+    <color name="bad_red">@color/ios_red</color>
+
+    <!-- AQI categories, in the style of the iPhone Weather app -->
+    <color name="aqi_good">#34C759</color>
+    <color name="aqi_satisfactory">#A6D84A</color>
+    <color name="aqi_moderate">#FFCC00</color>
+    <color name="aqi_poor">#FF9500</color>
+    <color name="aqi_very_poor">#FF3B30</color>
+    <color name="aqi_severe">#A2213E</color>
 </resources>

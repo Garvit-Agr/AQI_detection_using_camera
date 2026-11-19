@@ -1,7 +1,5 @@
 //============================================================================
 // Copyright (c) 2024 Qualcomm Innovation Center, Inc. All rights reserved.
-// SPDX-License-Identifier: BSD-3-Clause-Clear
-//============================================================================
 
 #include <jni.h>
 #include <string>
@@ -108,7 +106,7 @@ sample_app::StatusCode setPerfConfig(const std::string& perfLevel) {
     // Per-profile settings
     // -------------------------------------------------------------------------
     GlobalperfLevel = perfLevel;
-    
+
     if (perfLevel == "burst") {
         dcvsConfig.dcvsV3Config.dcvsEnable              = 0;
         dcvsConfig.dcvsV3Config.sleepLatency            = 40;
@@ -237,7 +235,18 @@ sample_app::StatusCode setPerfConfig(const std::string& perfLevel) {
     return sample_app::StatusCode::SUCCESS;
 }
 
-std::string build_network(const char * modelPath_cstr, const char* backEndPath_cstr, char* buffer, long bufferSize, const std::string& perfLevel)
+// Changes the NPU power profile while the model stays loaded (used by the self-tuning drive mode).
+// Takes the inference lock so the change lands between two inferences, never in the middle of one.
+bool setPerfProfileLive(const std::string& perfLevel) {
+    std::lock_guard<std::mutex> lock(mtx);
+    if (sg_perfInfra == nullptr) return false;      // not on the NPU: nothing to change
+    return setPerfConfig(perfLevel) == sample_app::StatusCode::SUCCESS;
+}
+
+// Builds a model + backend into the given instance. Two instances can live side by side
+// (e.g. one on the NPU and one on the GPU), each with its own backend/model library handles.
+static std::string build_into(std::unique_ptr<sample_app::QnnSampleApp>& target, void** backendHandle, void** modelHandle,
+                              const char * modelPath_cstr, const char* backEndPath_cstr, char* buffer, long bufferSize, const std::string& perfLevel)
 {
     std::string modelPath(modelPath_cstr);
     std::string backEndPath(backEndPath_cstr);
@@ -253,9 +262,9 @@ std::string build_network(const char * modelPath_cstr, const char* backEndPath_c
     auto statusCode = dynamicloadutil::getQnnFunctionPointers(backEndPath,
                                                               modelPath,
                                                               &qnnFunctionPointers,
-                                                              &sg_backendHandle,
+                                                              backendHandle,
                                                               !loadFromCachedBinary,
-                                                              &sg_modelHandle);
+                                                              modelHandle);
 
     __android_log_print(ANDROID_LOG_ERROR, "QNN ", "getQnnFunctionPointers done\n");
     if (dynamicloadutil::StatusCode::SUCCESS != statusCode) {
@@ -285,27 +294,27 @@ std::string build_network(const char * modelPath_cstr, const char* backEndPath_c
         }
     }
 
-    app.reset(new sample_app::QnnSampleApp(qnnFunctionPointers,
-                                           sg_backendHandle,
+    target.reset(new sample_app::QnnSampleApp(qnnFunctionPointers,
+                                           *backendHandle,
                                            parsedOutputDataType,
                                            parsedInputDataType,
                                            parsedProfilingLevel));
 
-    if (sample_app::StatusCode::SUCCESS != app->initialize()) {
+    if (sample_app::StatusCode::SUCCESS != target->initialize()) {
         outputLogger = "Initialization failure";
 //        LOGE(outputLogger);
         return outputLogger;
     }
 
-    if (sample_app::StatusCode::SUCCESS != app->initializeBackend()) {
+    if (sample_app::StatusCode::SUCCESS != target->initializeBackend()) {
         outputLogger = "Backend Initialization failure";
 //        LOGE(outputLogger);
         return outputLogger;
     }
-    
-    auto devicePropertySupportStatus = app->isDevicePropertySupported();
+
+    auto devicePropertySupportStatus = target->isDevicePropertySupported();
     if (sample_app::StatusCode::FAILURE != devicePropertySupportStatus) {
-        auto createDeviceStatus = app->createDevice();
+        auto createDeviceStatus = target->createDevice();
         if (sample_app::StatusCode::SUCCESS != createDeviceStatus) {
             outputLogger = "Device Creation failure";
 //            LOGE(outputLogger);
@@ -314,7 +323,7 @@ std::string build_network(const char * modelPath_cstr, const char* backEndPath_c
     }
 
     // --------- added for setting performance profile ------------------
-    
+
     bool isHtpBackend = (backEndPath.find("Htp") != std::string::npos ||
                      backEndPath.find("Dsp") != std::string::npos);
 
@@ -326,17 +335,17 @@ std::string build_network(const char * modelPath_cstr, const char* backEndPath_c
                 "build_network: deviceGetInfrastructure failed");
             return "deviceGetInfrastructure failed";
         }
-    
+
         sg_htpInfra = static_cast<QnnHtpDevice_Infrastructure_t*>(deviceInfra); //removed auto
         sg_perfInfra   = &(sg_htpInfra->perfInfra);
-    
+
         auto perfErr = sg_perfInfra->createPowerConfigId(0, 0, &sg_powerConfigId);
         if (perfErr != QNN_SUCCESS) {
             __android_log_print(ANDROID_LOG_ERROR, "QNN",
                 "build_network: createPowerConfigId failed");
             return "createPowerConfigId failed";
         }
-    
+
         if (setPerfConfig(perfLevel) != sample_app::StatusCode::SUCCESS) {
             __android_log_print(ANDROID_LOG_WARN, "QNN",
                 "build_network: setPerfConfig failed (non-fatal, continuing)");
@@ -346,29 +355,29 @@ std::string build_network(const char * modelPath_cstr, const char* backEndPath_c
             "build_network: Non-HTP backend detected � skipping perf infra setup");
     }
     //---------------------------------------------------------------------------
-    
-    if (sample_app::StatusCode::SUCCESS != app->initializeProfiling()) {
+
+    if (sample_app::StatusCode::SUCCESS != target->initializeProfiling()) {
         outputLogger = "Profiling Initialization failure";
 //        LOGE(outputLogger);
         return outputLogger;
     }
 
     if (!loadFromCachedBinary) {
-        if (sample_app::StatusCode::SUCCESS != app->createContext()) {
+        if (sample_app::StatusCode::SUCCESS != target->createContext()) {
             outputLogger = "Context Creation failure";
 //            LOGE(outputLogger);
             return outputLogger;
         }
         __android_log_print(ANDROID_LOG_ERROR, "QNN ", "createContext done\n");
 
-        if (sample_app::StatusCode::SUCCESS != app->composeGraphs()) {
+        if (sample_app::StatusCode::SUCCESS != target->composeGraphs()) {
             outputLogger = "Graph Prepare failure";
 //            LOGE(outputLogger);
             return outputLogger;
         }
         __android_log_print(ANDROID_LOG_ERROR, "QNN ", "composeGraphs done\n");
 
-        if (sample_app::StatusCode::SUCCESS != app->finalizeGraphs()) {
+        if (sample_app::StatusCode::SUCCESS != target->finalizeGraphs()) {
             outputLogger = "Graph Finalize failure";
 //            LOGE(outputLogger);
             return outputLogger;
@@ -377,7 +386,7 @@ std::string build_network(const char * modelPath_cstr, const char* backEndPath_c
 
     } else {
         __android_log_print(ANDROID_LOG_ERROR, "QNN ", "create binary\n");
-        if (sample_app::StatusCode::SUCCESS != app->createFromBinary(buffer, bufferSize)) {
+        if (sample_app::StatusCode::SUCCESS != target->createFromBinary(buffer, bufferSize)) {
             outputLogger = "Create From Binary failure";
 //            LOGE(outputLogger);
             return outputLogger;
@@ -391,6 +400,29 @@ std::string build_network(const char * modelPath_cstr, const char* backEndPath_c
 
     //TODO
 
+}
+
+std::string build_network(const char * modelPath_cstr, const char* backEndPath_cstr, char* buffer, long bufferSize, const std::string& perfLevel)
+{
+    return build_into(app, &sg_backendHandle, &sg_modelHandle, modelPath_cstr, backEndPath_cstr, buffer, bufferSize, perfLevel);
+}
+
+// Second, independent instance (used for the GPU next to the NPU). Has its own lock: mtx2.
+std::mutex mtx2;
+std::unique_ptr<sample_app::QnnSampleApp> app2;
+static void* sg_backendHandle2{nullptr};
+static void* sg_modelHandle2{nullptr};
+
+std::string build_network_secondary(const char * modelPath_cstr, const char* backEndPath_cstr)
+{
+    std::lock_guard<std::mutex> lock(mtx2);
+    return build_into(app2, &sg_backendHandle2, &sg_modelHandle2, modelPath_cstr, backEndPath_cstr, nullptr, 0, "high_perf");
+}
+
+bool deinitSecondary() {
+    std::lock_guard<std::mutex> lock(mtx2);
+    if (app2) { app2->deinitialize(); app2.reset(); }
+    return true;
 }
 
 bool executeModel(cv::Mat &img, int orig_width, int orig_height, int &numberofobj, std::vector<std::vector<float>> &BB_coords, std::vector<std::string> &BB_names, Model *modelobj) {
@@ -422,7 +454,7 @@ bool executeModel(cv::Mat &img, int orig_width, int orig_height, int &numberofob
     __android_log_print(ANDROID_LOG_WARN, "QNN",
         "executeModel: setPerfConfig failed before inference");
     }
-    
+
     execStatus_thread  = app->executeGraphs(reinterpret_cast<float32_t *>(img.data),out,dims);
     sample_app::StatusCode execStatus = execStatus_thread;
     ATrace_endSection();
@@ -492,6 +524,8 @@ bool deinitQNN() {
     }
     //------------------------------
     __android_log_print(ANDROID_LOG_ERROR, "QNN ", "vdebug deinitqnn\n");
-    app->deinitialize();
+    if (app) {
+        app->deinitialize();
+    }
     return true;
 }

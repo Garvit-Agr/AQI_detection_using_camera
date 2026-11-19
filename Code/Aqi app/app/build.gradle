@@ -70,4 +70,6 @@ dependencies {
     implementation 'androidx.fragment:fragment:1.8.3'
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'androidx.core:core:1.13.1'
+    // USB video (UVC) cameras, e.g. a dashcam in "PC camera" mode: AndroidUSBCamera, built on libuvc / libusb
+    implementation 'com.github.jiangdongguo.AndroidUSBCamera:libuvc:3.2.7'
 }

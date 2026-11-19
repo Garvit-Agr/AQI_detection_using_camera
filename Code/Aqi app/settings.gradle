@@ -10,6 +10,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // AndroidUSBCamera (UVC: a dashcam in "PC camera" mode on the USB port)
+        maven { url 'https://jitpack.io' }
     }
 }
 

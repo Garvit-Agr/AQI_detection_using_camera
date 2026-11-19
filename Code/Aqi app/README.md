@@ -1,57 +1,97 @@
-# AQI Estimation App for QIDK
+# QIDK AQI app
 
-Welcome to the AQI Estimation App! This Android application uses the Qualcomm AI Runtime (QAIRT) to perform real-time Air Quality Index (AQI) classification. It runs locally on Qualcomm Innovators Development Kit (QIDK) hardware (like Snapdragon 8 Gen 2 / Gen 3), taking in camera feeds and ambient sensor data (temperature, humidity) to predict AQI categories using a custom dual-input model (Vision + Tabular).
+Android app for the QIDK (SM8650, Hexagon HTP V75). Package `com.qcom.aistack_objdetect`.
 
-## Pre-requisites
+It classifies air quality into the 6 CPCB AQI classes (Good to Severe) from a front + rear traffic photo pair plus
+temperature, humidity, season and day/night.
 
-* Android Studio (Panda 4 Version 2025.3.4 or newer) to build the project.
-* A Qualcomm Innovators Development Kit (QIDK) or an Android device running Android 6.0 or higher.
-* To compile the app, you will need the `.bin` and `.so` files for the neural network models. Due to GitHub's file size limits, these large compiled files are not included in this repository and must be generated or copied locally.
+## Model
 
-## Steps to Replicate and Run on QIDK
+DualViewAQIModel: two ResNet-50 branches (front, rear), a weather-aware transformer (6 layers), and heads for AQI
+class, season and time of day, running INT8 on the NPU. On the CPU, gradient-boosted trees use the weather inputs and
+12 haze features from the photos; the final answer is 0.4 x network + 0.6 x trees. Each reading averages 4
+test-time-augmentation views.
 
-Follow these steps to build and run the app directly on your QIDK board:
+| | Accuracy (1,977 TRAQID test pairs) |
+|---|---|
+| Network + TTA | 73.5% |
+| + weather trees | 75.5% |
+| + haze features (final app) | 77.8% |
+| Whole days held out | about 62% |
 
-### 1. Download or Clone the Repository
-Clone this repository to your local machine:
+NPU time is about 1.5 ms per view, about 43 ms for a full reading.
+
+## Folders
+
+| Folder | What |
+|---|---|
+| `app/` | The Android app: Java, C++/JNI, resources, models (`assets/`), QNN libraries (`jniLibs/`) |
+| `sdk/` | OpenCV for Android (arm64 only) |
+| `tools/` | Scripts that make the on-device data and push it to a QIDK |
+| `qidk-data/drive/` | Pre-recorded drive used by Drive mode |
+
+Models and native libraries are stored with Git LFS (`git lfs install` before cloning).
+
+## Requirements
+
+- Android Studio or the command line with JDK 17
+- Android SDK 34, NDK 26.1.10909125, CMake 3.18+
+- Git LFS (models and native libraries)
+- A QIDK with `adb` access
+
+Create `local.properties` with your SDK path (`sdk.dir=/path/to/Android/Sdk`) if Android Studio does not do it.
+
+## Build and install
+
 ```bash
-git clone https://github.com/ESW-M26/esw-m26-8_primeteam.git
-cd "esw-m26-8_primeteam/Code/Aqi app"
+./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### 2. Add the Missing Model Binaries
-Because GitHub limits file sizes to 100MB, the compiled Qualcomm Neural Network binaries (which are >100MB) were excluded from the commit. You need to supply them to compile the app successfully. 
-
-Place your compiled `.so` and `.bin` model files in their respective directories:
-- **Model Assets (.bin):** Drop them into `app/src/main/assets/`
-- **Native Libraries (.so):** Drop them into `app/src/main/jniLibs/arm64-v8a/`
-
-### 3. Open and Sync in Android Studio
-1. Launch **Android Studio**.
-2. Click **Open** and navigate to the `Code/Aqi app` directory.
-3. Let Gradle sync the project and download all necessary dependencies (including the OpenCV SDK).
-
-### 4. Prepare the QIDK Board
-To ensure the DSP/GPU runtimes work without permission issues, you need to set the SELinux policy to permissive on your QIDK board. Connect your board via USB and run these commands in your terminal:
+Then copy the run-time data (benchmark photos, drive video, optional demo fleet):
 
 ```bash
-adb disable-verity
-adb reboot
-adb root
-adb remount
-adb shell setenforce 0
+tools/push_qidk_data.sh /path/to/TRAQID [/path/to/demo_fleet_out]
 ```
 
-### 5. Build and Install
-1. Click the **Run 'app'** button in Android Studio (or run `./gradlew assembleDebug` in the terminal).
-2. If building manually from the terminal, install the generated APK using:
-   ```bash
-   adb install -r -t app/build/outputs/apk/debug/app-debug.apk
-   ```
+## What is in the app
 
-### 6. Using the App
-1. Launch the app on your QIDK device.
-2. Grant the required Camera permissions when prompted.
-3. Input the current Temperature and Humidity (the app includes validation to ensure the inputs match our dataset's boundaries).
-4. Select your desired runtime (CPU, GPU, or DSP). *Note: The Adreno GPU provides the best inference speed for our model.*
-5. Tap **Start AQI Prediction**. The model will load, process the inputs, and display real-time AQI predictions categorized with beautiful color overlays!
+| Page | What it does |
+|---|---|
+| Home | Run the model on a test pair, or benchmark the 1,977 test pairs (accuracy, latency, FPS, temperatures). |
+| Drive mode | A pre-recorded drive played as a live feed; look rate set by speed, power mode set by NPU temperature. |
+| Live pipeline | Camera feed through every stage: frames, change watch, NPU, sensors, area map, look rate, dataset. |
+| Project demo | 13 simulated buses building a city AQI map on one QIDK. |
+| Recorded drive | Runs the model on a dashcam drive (front + rear clips + `plan.csv`) and writes `readings.csv`. |
+| Latency test | Time per reading, split by stage. |
+
+## Models
+
+| File | Model |
+|---|---|
+| `assets/qnn_transformer_ml.bin`, `jniLibs/.../libqnn_transformer_ml.so` | Transformer + ML (default), INT8 |
+| `jniLibs/.../libqnn_transformer_ml_fp16.so` | Same network in FP16 for the GPU |
+| `assets/qnn_transformer.bin`, `libqnn_transformer.so` | Transformer only |
+| `assets/qnn_resnet.bin`, `libqnn_resnet.so` | ResNet-50 baseline |
+| `assets/qnn_mobilenet.bin`, `libqnn_mobilenet.so` | MobileNetV3 baseline |
+| `assets/trees.bin`, `assets/postprocess.json` | Tree classifier and blend settings |
+
+Only the QNN libraries this chip needs are included (CPU, GPU, HTP with the V75 stub/skel, System).
+
+## adb shortcuts
+
+```bash
+adb shell am start -n com.qcom.aistack_objdetect/.DriveActivity --es source video --ez demo true
+adb shell am start -n com.qcom.aistack_objdetect/.LivePipelineActivity --es source test --ez fake_sensor true
+adb shell am start -n com.qcom.aistack_objdetect/.RecordedDriveActivity --es drive <name> --ez autorun true
+adb shell am start -n com.qcom.aistack_objdetect/.LatencyTestActivity --ez autorun true --es power burst --ei runs 40
+adb shell am start -n com.qcom.aistack_objdetect/.DemoActivity
+```
+
+Live pipeline extras: `--ez fake_sensor`, `--ez record`, `--es server http://<laptop>:8765`, `--es test_gps "lat,lon"`,
+`--ez test_route true`, `--es source test|camera|usb|clips`.
+
+## Sensor node
+
+An ESP32 sensor node on the USB port is read at 115200 baud (CP210x, CH340 or CDC). Lines like
+`AQ,<temp>,<hum>,<pm25>,<pm10>` and the Air Node's `[DATA] ...` lines are both understood.

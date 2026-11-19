@@ -1,15 +1,13 @@
-# Android build folders
-Frontend/build/
-Frontend/app/build/
-Frontend/sdk/build/
-Frontend/.gradle/
-Frontend/local.properties
-Frontend/.idea/
+# The repo root ignores *.so and *.bin; the app needs its models and native libraries.
+!*.so
+!*.bin
 
-# Images
-Data/New_front/
-Data/New_rear/
-
-# Huge Models (uncomment if using Git LFS)
-# Models/*.bin
-# Models/*.data
+.gradle/
+build/
+.cxx/
+.externalNativeBuild/
+local.properties
+.idea/
+*.iml
+*.apk
+__pycache__/

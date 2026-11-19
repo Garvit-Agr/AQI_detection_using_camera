@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyderabad AQI map</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="mapbox">
+    <canvas id="map"></canvas>
+    <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+    <div id="attrib">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div>
+    <div id="simbadge" hidden>Simulated buses: routes and air are made up</div>
+  </div>
+  <aside id="side">
+    <h1>Hyderabad AQI map</h1>
+    <p class="sub">Air quality per 100 m area, estimated on the buses from their cameras. Faded = unsure.</p>
+
+    <div class="tiles">
+      <div class="tile"><div class="k">Buses</div><div class="v" id="s_buses">–</div></div>
+      <div class="tile"><div class="k">Areas read</div><div class="v" id="s_cells">–</div></div>
+      <div class="tile"><div class="k">Readings</div><div class="v" id="s_readings">–</div></div>
+      <div class="tile"><div class="k">Sudden changes</div><div class="v" id="s_events">–</div></div>
+    </div>
+    <div class="muted" id="s_time">Waiting for the server…</div>
+
+    <h2>Legend</h2>
+    <div id="legend"></div>
+
+    <h2>Selected area</h2>
+    <div id="cell" class="card muted">Click an area on the map.</div>
+
+    <h2>Highest now</h2>
+    <div id="hot" class="card muted">–</div>
+
+    <h2>Buses</h2>
+    <div id="buses" class="card muted">–</div>
+  </aside>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
