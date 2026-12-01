@@ -28,3 +28,7 @@ whole journey can be followed.
                                     ▼
                              City AQI Server (laptop) ──► website: 100 m blocks of the city
 ```
+
+## AI usage and our chats
+
+Our AI chats are available as a [shared Gemini conversation](https://share.gemini.google/AGJGYElBN3WS) and a [PDF export](../Resources/gemini-AI-chat.pdf). The [AI usage disclosure](../Resources/README.md#ai-usage-and-transparency) describes how we used AI assistance in the project.

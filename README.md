@@ -10,6 +10,26 @@
 
 </div>
 
+## Quick links
+
+| What you need | Links |
+|---|---|
+| Final app | [Source code](<Code/Final AQI app>) · [App guide](<Code/Final AQI app/README.md>) · [Setup and installation](<Code/Final AQI app/setup.md>) |
+| Laptop server and website | [Source code](<Code/City AQI Server>) · [Server setup](<Code/City AQI Server/README.md>) · [Connection guide](#connect-the-laptop-map) |
+| AQI model downloads | [Google Drive: Trained Models](https://drive.google.com/drive/folders/1Tde61SaITnDiSVzcqi9VKrKyjehBsaCA?usp=sharing) · [Model installation](#3-download-the-aqi-models) |
+| Dataset and drive | [Dataset links](Resources/dataset_links.txt) · [Recorded-drive tables](<Code/Final AQI app/tools/drive_data>) · [Data guide](#our-drive-and-the-data-behind-it) |
+| Our AI chats | [Shared Gemini conversation](https://share.gemini.google/AGJGYElBN3WS) · [Gemini chat PDF](Resources/gemini-AI-chat.pdf) · [AI usage disclosure](#ai-usage-and-transparency) |
+| All source code | [Code directory](Code) · [Code overview](Code/README.md) · [Final-app code map](#code-map-and-useful-commands) |
+| CNN baseline | [Source code](<Code/CNN model training>) · [Run guide](#cnn-baseline) |
+| ResNet-50 | [Source code](Code/CNN_ResNet50) · [Run guide](#resnet-and-mobilenet) |
+| MobileNetV3 | [Source code](Code/CNN_MobileNetV3) · [Run guide](#resnet-and-mobilenet) |
+| Earlier Transformer | [Source code](Code/Transformer_Model) · [Run guide](#earlier-transformer) |
+| Cleaned-data models | [Transformer](<Code/New Dataset Model Training/Transformer_Model>) · [ResNet-50](<Code/New Dataset Model Training/RESNET50_NEW>) · [MobileNet](<Code/New Dataset Model Training/MobileNet>) · [Run guides](#cleaned-data-experiments) |
+| First QIDK deployment | [Dog Breed Finder source](<Code/Dog Breed Finder app>) · [Setup guide](<Code/Dog Breed Finder app/Part1_AI_Model_Generation/QIDK_Setup_and_Baseline_Deployment.md>) · [Android project](<Code/Dog Breed Finder app/Part2_Android_Deployment/image-classifiers>) |
+| Demos | [Screenshots and walkthrough](Demos/README.md) · [All demo images](Demos/images) · [Try the final demo](#try-the-demonstration) |
+| Presentations | [Final PDF](Presentation/PrimeTeam_End_Evaluation_Final.pdf) · [PowerPoint presentation](Presentation/PrimeTeam_End_Evaluation_Final.pptx) · [Earlier evaluation material](Presentation/README.md) |
+| References and support | [Resources](Resources/README.md) · [Research papers](<Resources/Research Papers>) · [Troubleshooting](#troubleshooting) |
+
 ![The laptop website showing bus nodes, their categories, and the blocks they have visited](Demos/images/city_map_website.jpg)
 
 We built an Android application that predicts a **CPCB air-quality category** from front and rear traffic images, together with temperature, humidity, season, and day/night information. Inference runs locally on the Qualcomm QIDK. A laptop server combines observations from vehicles into a map of **100 m × 100 m blocks**.
@@ -41,6 +61,7 @@ The output is a category: **Good · Satisfactory · Moderate · Poor · Very Poo
 14. [What is demonstrated and what comes next](#what-is-demonstrated-and-what-comes-next)
 15. [Presentations, references, and team](#presentations-references-and-team)
 16. [Earlier work and how to run it](#earlier-work-and-how-to-run-it)
+17. [AI usage and our chats](#ai-usage-and-transparency)
 
 ## Why this project
 
@@ -731,6 +752,8 @@ The Dog Breed Finder app was our warm-up for model conversion and Android deploy
 The Android project is in [`Part2_Android_Deployment/image-classifiers`](<Code/Dog Breed Finder app/Part2_Android_Deployment/image-classifiers>). Follow that project's dependencies rather than substituting the final AQI app's QNN files.
 
 ## AI usage and transparency
+
+**Our AI chats:** [Shared Gemini conversation](https://share.gemini.google/AGJGYElBN3WS) · [Download the Gemini chat PDF](Resources/gemini-AI-chat.pdf).
 
 We used AI assistants (LLM-based chat and coding tools) during this project. This is where and how:
 

@@ -5,6 +5,7 @@
 | File | What |
 |---|---|
 | [`dataset_links.txt`](dataset_links.txt) | Links to the TRAQID dataset |
+| [`gemini-AI-chat.pdf`](gemini-AI-chat.pdf) | PDF export of our Gemini AI chat; the [shared conversation](https://share.gemini.google/AGJGYElBN3WS) is also available online |
 | `Research Papers/` | The papers we read (below) |
 
 ## Papers
@@ -38,6 +39,8 @@
 | Arduino ESP32 core | Espressif | Air Node firmware |
 
 ## AI usage and transparency
+
+**Our AI chats:** [Shared Gemini conversation](https://share.gemini.google/AGJGYElBN3WS) · [Download the Gemini chat PDF](gemini-AI-chat.pdf).
 
 We used AI assistants (LLM-based chat and coding tools) during this project. This is where and how:
 
