@@ -1,5 +1,7 @@
 [![Final evaluation presentation and demo video — open Google Drive](Demos/images/final_evaluation_banner.svg)](https://drive.google.com/drive/folders/1FjdTpMGe1MSCraR38Dk70s321sVTyl4p)
 
+**[View the final presentation on GitHub (PDF)](https://github.com/ESW-M26/esw-m26-8_primeteam/blob/main/Presentation/PrimeTeam_End_Evaluation_Final.pdf)**
+
 <div align="center">
 
 # Air quality from traffic video
