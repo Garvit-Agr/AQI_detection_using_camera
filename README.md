@@ -17,7 +17,7 @@
 | Final app | [Source code](<Code/Final AQI app>) · [App guide](<Code/Final AQI app/README.md>) · [Setup and installation](<Code/Final AQI app/setup.md>) |
 | Laptop server and website | [Source code](<Code/City AQI Server>) · [Server setup](<Code/City AQI Server/README.md>) · [Connection guide](#connect-the-laptop-map) |
 | AQI model downloads | [Google Drive: Trained Models](https://drive.google.com/drive/folders/1Tde61SaITnDiSVzcqi9VKrKyjehBsaCA?usp=sharing) · [Model installation](#3-download-the-aqi-models) |
-| Dataset and drive | [Dataset links](Resources/dataset_links.txt) · [Recorded-drive tables](<Code/Final AQI app/tools/drive_data>) · [Data guide](#our-drive-and-the-data-behind-it) |
+| Dataset and drive | [Dataset links](Resources/dataset_links.txt) · [19 November data ZIP](Resources/19Nov2026_Drive_Data.zip) · [Recorded-drive tables](<Code/Final AQI app/tools/drive_data>) · [Data guide](#our-drive-and-the-data-behind-it) |
 | Our AI chats | [Shared Gemini conversation](https://share.gemini.google/AGJGYElBN3WS) · [Gemini chat PDF](Resources/gemini-AI-chat.pdf) · [AI usage disclosure](#ai-usage-and-transparency) |
 | All source code | [Code directory](Code) · [Code overview](Code/README.md) · [Final-app code map](#code-map-and-useful-commands) |
 | CNN baseline | [Source code](<Code/CNN model training>) · [Run guide](#cnn-baseline) |
@@ -226,6 +226,13 @@ We used **TRAQID**, a Hyderabad traffic-image dataset with sensor and weather me
 The deployed benchmark reads the checked-in [1,977-pair test manifest](<Code/Final AQI app/app/src/main/assets/test_split.csv>). The photos themselves must be installed separately. Stratification preserves class proportions; it does not remove the dependence between nearby frames from the same drive.
 
 ### Our 19 November 2026 collection
+
+**[Download the drive-data ZIP](Resources/19Nov2026_Drive_Data.zip)** for GPS tracks, Air Node logs, timestamp tables, saved model scans, and processing scripts. Its README includes both video links; the large video files are hosted separately:
+
+- [Front phone video — shared folder](https://iiithydstudents-my.sharepoint.com/:f:/g/personal/pranay_mehtta_students_iiit_ac_in/IgCnREdmOrJ-R7SvNqukx4FvAeEiJOhRdjGMky6S02CJlIk?e=XXq2vL)
+- [Rear phone video](https://iiithydstudents-my.sharepoint.com/:v:/g/personal/garvit_agrawal_students_iiit_ac_in/IQBjC-ywuWuNRo6cQV4RpFlJAUPORsquOmJvlh18bCcnpMM?e=Q066AM)
+
+These are the original recordings. They need timestamp-aligned preparation before use as the app's processed playback files.
 
 ![Route of our collected drive, coloured by measured category](Demos/images/first_drive_route.jpg)
 

@@ -5,6 +5,7 @@
 | File | What |
 |---|---|
 | [`dataset_links.txt`](dataset_links.txt) | Links to the TRAQID dataset |
+| [`19Nov2026_Drive_Data.zip`](19Nov2026_Drive_Data.zip) | GPS, Air Node logs, alignment tables, model scans, and processing scripts, with both original video links in the included README; videos are hosted separately |
 | [`gemini-AI-chat.pdf`](gemini-AI-chat.pdf) | PDF export of our Gemini AI chat; the [shared conversation](https://share.gemini.google/AGJGYElBN3WS) is also available online |
 | `Research Papers/` | The papers we read (below) |
 
@@ -25,6 +26,13 @@
 | Our own drive, 19 Nov 2026 | Testing: two phone videos, dashcam GPS, Air Node (PM2.5 / temperature / humidity, 1 reading / s). The per-second table is in `Code/Final AQI app/tools/drive_data`; the videos are supplied separately. |
 | CPCB National AQI | The six classes (Good to Severe) and how PM2.5 maps to them |
 | OpenStreetMap | Map tiles for the city-map website and the route pictures |
+
+### Original 19 November phone videos
+
+- [Front video — shared folder](https://iiithydstudents-my.sharepoint.com/:f:/g/personal/pranay_mehtta_students_iiit_ac_in/IgCnREdmOrJ-R7SvNqukx4FvAeEiJOhRdjGMky6S02CJlIk?e=XXq2vL)
+- [Rear video](https://iiithydstudents-my.sharepoint.com/:v:/g/personal/garvit_agrawal_students_iiit_ac_in/IQBjC-ywuWuNRo6cQV4RpFlJAUPORsquOmJvlh18bCcnpMM?e=Q066AM)
+
+Download the [data ZIP](19Nov2026_Drive_Data.zip) for the accompanying measurements and timing guide. Access to the videos follows the owners' sharing permissions. The original recordings are separate from the app-ready processed video packages.
 
 ## Tools and libraries
 
