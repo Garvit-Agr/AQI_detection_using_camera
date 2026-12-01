@@ -1,6 +1,28 @@
 package com.qcom.aistack_objdetect;
 
-/** Drive mode controller: sets the look rate and NPU power mode from speed and temperature. */
+/**
+ * The "brain" of drive mode. Once a second it decides how often to look at the road and how hard the chip works.
+ * Nobody touches it: it only reacts to the vehicle's speed (and to heat, as a safety limit).
+ *
+ *   1. SPEED sets the rate, and nothing else does (the speed of the photo on screen, used at once), by one of two
+ *      rules chosen when drive mode starts (both measured on TRAQID, 08_Documentation/Look_Rate):
+ *        SPEED_RULE    0.1 + speed (km/h) / 90: one look every 10 s standing, one every 25 m of road.
+ *                      150 km/h -> 1.8 / s, 300 km/h -> 3.4 / s.
+ *        NYQUIST_RULE  0.06 + speed / 335. Real AQI changes reach down to ~280 m of road and ~50 s standing still
+ *                      (shorter ones are lost in the sensor's flicker), so Nyquist needs a look every 140 m and
+ *                      every 25 s; with the usual x1.5 margin: every 93 m and every 17 s.
+ *                      150 km/h -> 0.5 / s, 300 km/h -> 0.96 / s.
+ *        FULL_RULE     stress test: the NPU runs back to back in Burst. On Auto, once the NPU reaches the cutoff set
+ *                      on screen (default 90 °C) it drops to Power saver and only 2 looks / s so the chip cools;
+ *                      once it is back under 95% of the cutoff it goes back to Burst.
+ *   2. The camera caps it: never more looks than frames arriving.
+ *   3. Heat is only a safety limit: if the chip gets too hot, look less often until it cools down.
+ *   4. From the final rate it picks the cheapest setup that keeps up: NPU power mode and loader threads.
+ *      Power modes only change after being wanted HOLD_TICKS seconds in a row, so nothing flickers.
+ *      Test-time augmentation (4 views: original + middle band + CLAHE + light blur) is always on.
+ *
+ * The camera (or video) keeps delivering every frame; the rule only decides which instants the NPU looks at.
+ */
 public class AutoController {
 
     /** A look-rate rule: looks per second = minRateHz + speed / (3.6 x spacingM). */

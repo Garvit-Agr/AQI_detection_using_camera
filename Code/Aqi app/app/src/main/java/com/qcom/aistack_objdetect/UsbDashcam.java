@@ -21,7 +21,16 @@ import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.Locale;
 
-/** USB dashcam in UVC (PC camera) mode as a live frame source. */
+/**
+ * A dashcam on the QIDK's USB port, as a live camera. Most dashcams offer a "PC camera" (UVC webcam) mode on USB, and
+ * a dashcam with AV / HDMI out works through a USB capture dongle (also UVC). The QIDK's Android has no built-in support
+ * for USB cameras (only its own camera connector shows up as a camera), so the frames are read with libuvc
+ * (AndroidUSBCamera). USB permission is asked here, as for the ESP32 (SensorLink): the library's own monitor does not
+ * work on Android 14.
+ *
+ * Each frame (NV21) becomes an upright RGBA Mat, the same as a frame of the QIDK camera, and goes to the sink.
+ * If the dashcam is unplugged, it waits and opens it again when it comes back.
+ */
 public class UsbDashcam {
 
     private static final String TAG = "UsbDashcam";

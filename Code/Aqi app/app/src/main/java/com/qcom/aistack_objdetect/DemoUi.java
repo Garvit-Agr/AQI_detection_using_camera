@@ -10,7 +10,7 @@ import android.widget.TextView;
 
 import com.google.android.material.card.MaterialCardView;
 
-/** Shared UI pieces for the demo pages. */
+/** The page pieces of the Project demo pages, in the style of the Live pipeline page. */
 class DemoUi {
 
     private final Activity a;

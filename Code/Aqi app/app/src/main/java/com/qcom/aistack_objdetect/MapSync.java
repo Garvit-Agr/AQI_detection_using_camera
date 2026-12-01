@@ -15,7 +15,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Sync with the city map server. */
+/**
+ * The unit's link to the central map server (08_City_AQI_Server).
+ *
+ * Every few seconds, on its own thread:
+ *   up    the readings taken since the last time (a few numbers each: time, place, AQI, its uncertainty, speed)
+ *   down  the server's cells around the unit: what all buses together know about the roads here
+ * With no network the readings wait in a queue (the newest 5,000) and go up when the server is reachable again.
+ * Only numbers leave the unit; pictures never do.
+ */
 public class MapSync {
 
     private static final String TAG = "MapSync";
@@ -32,7 +40,7 @@ public class MapSync {
     private final List<JSONObject> queue = new ArrayList<>();
     private volatile String server;
     private final String bus;
-    private volatile boolean sim;
+    private volatile boolean test;
     private volatile double[] around;                          // {lat, lon}: where to ask the map for
     private volatile List<ServerCell> cells = new ArrayList<>();
     private volatile long lastOkMs, cellsAtMs;
@@ -54,8 +62,8 @@ public class MapSync {
     public void setServer(String s) { server = clean(s); status = "Not connected yet"; lastOkMs = 0; }
     public String server() { return server; }
     public String bus() { return bus; }
-    /** True while the position is a made-up test position: the readings are then marked as simulated. */
-    public void setSim(boolean s) { sim = s; }
+    /** True while the position is a fixed test position: the readings are then marked as tests. */
+    public void setTest(boolean t) { test = t; }
 
     public void start() {
         if (thread != null) return;
@@ -118,7 +126,7 @@ public class MapSync {
             }
             JSONObject body = new JSONObject();
             body.put("bus", bus);
-            body.put("sim", sim);
+            body.put("test", test);
             body.put("kind", "camera");
             body.put("readings", new JSONArray(batch));
             http("POST", server + "/api/readings", body.toString());

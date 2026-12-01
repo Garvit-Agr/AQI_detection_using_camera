@@ -9,7 +9,9 @@ import android.view.View;
 
 import java.util.Locale;
 
-/** Stacked bar chart of latency per stage. */
+/**
+ * The latency test's result: one stacked bar per input (median ms of each stage), the total at the end of the bar.
+ */
 public class LatencyChart extends View {
 
     private static final String[] STAGES = {"read", "haze", "TTA views", "prepare", "NPU", "trees"};

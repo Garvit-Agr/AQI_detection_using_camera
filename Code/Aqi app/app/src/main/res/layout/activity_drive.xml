@@ -197,7 +197,7 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Demo: simulated speed (hidden until the title is long-pressed) -->
+        <!-- Demo: speed slider (hidden until the title is long-pressed) -->
         <TextView
             android:id="@+id/demo_header"
             style="@style/SectionHeader"
@@ -223,7 +223,7 @@
                         style="@style/RowTitle"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:text="Simulated speed" />
+                        android:text="Demo speed" />
                     <TextView
                         android:id="@+id/demo_value"
                         style="@style/RowValue"

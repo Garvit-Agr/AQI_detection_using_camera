@@ -11,7 +11,12 @@ import android.view.View;
 import java.util.List;
 import java.util.Locale;
 
-/** Last 2 minutes of the change watcher (haze, visibility, brightness, colour). */
+/**
+ * The change watcher's last 2 minutes (ChangeWatcher):
+ *   four small panels: haze, visibility, brightness and colour as measured on the camera frames
+ *   one panel: how far each is from its normal value, in units of its usual wobble, with the trigger line (3×)
+ * Every reading is a vertical line through all panels: grey = the rule's turn, red = triggered by a change (labelled).
+ */
 public class ChangeGraph extends View {
 
     private static final int[] COLORS = {0xFF007AFF, 0xFF30B0C7, 0xFFFF9500, 0xFFAF52DE};    // haze, visibility, brightness, colour

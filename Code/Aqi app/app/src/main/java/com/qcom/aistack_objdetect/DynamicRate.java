@@ -5,7 +5,25 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Look rate = floor + (ceiling - floor) x headroom x need, updated every second. */
+/**
+ * How often the unit looks, decided once a second from everything it knows:
+ *
+ *     rate = floor + (ceiling - floor) x headroom x need
+ *
+ *   floor     the slowest rate that still misses no real change (Nyquist): 0.06 + speed / 335 from the TRAQID drives,
+ *             with the standing-still part scaled by how fast the areas around here really go stale (learned by
+ *             the map: AreaMap.Cell.staleS)
+ *   ceiling   the most the unit can do: the camera's frame rate and the measured time of one whole reading
+ *   headroom  0..1, what the unit can afford: NPU and CPU temperature against their limits (looking 30 s ahead at
+ *             the rate they are rising), and power (car charger, or the battery level)
+ *   need      0..1, what one more reading is worth now: the largest of
+ *               change   the change watch (the scene is changing)
+ *               unsure   the model was not confident in its last reading (counted less where the area is already
+ *                        well known from many readings)
+ *               map      the areas ahead are uncertain (never read, read long ago, changeable) or high
+ *
+ * The rate never goes below the floor. It rises quickly and falls slowly, so it does not flap.
+ */
 public class DynamicRate {
 
     public static final double NPU_LIMIT_C = 85, CPU_LIMIT_C = 95, BAND_C = 20;     // headroom falls to 0 over the last 20 °C
@@ -15,6 +33,7 @@ public class DynamicRate {
     public static class Inputs {
         public double speedKmh, cameraFps = 30, readingS = 1;       // readingS: measured wall time of one reading
         public double npuC, cpuC;
+        public double npuLimitC = NPU_LIMIT_C;
         public boolean charging = true;
         public int batteryPct = -1;
         public double changeScore;                                  // ChangeWatcher: 3 = its trigger level
@@ -29,6 +48,7 @@ public class DynamicRate {
     public static class Point {
         public long timeMs;
         public double floor, ceiling, headroom, need, rate, target;
+        public double m, c; // effective coefficients, including ramping: rate = m * speedKmh + c
         public double needChange, needUnsure, needMap;
         public String needWhy = "", headroomWhy = "", floorWhy = "";
     }
@@ -46,8 +66,8 @@ public class DynamicRate {
         // floor: Nyquist, its standing-still part following how fast the air here really changes
         double scale = Double.isNaN(in.localStaleS) ? 1 : Math.max(0.5, Math.min(3, AreaMap.TAU_S / in.localStaleS));
         p.floor = 0.06 * scale + in.speedKmh / 335.0;
-        p.floorWhy = Double.isNaN(in.localStaleS) ? "Nyquist, no local data yet"
-                : String.format(Locale.US, "Nyquist × %.1f: areas here go stale in ~%.0f s (general value %.0f s)", scale, in.localStaleS, AreaMap.TAU_S);
+        p.floorWhy = Double.isNaN(in.localStaleS) ? "Local history not available yet"
+                : String.format(Locale.US, "Local history × %.1f: areas here change in ~%.0f s", scale, in.localStaleS);
 
         // ceiling: measured
         readingS = readingS < 0 ? in.readingS : 0.85 * readingS + 0.15 * in.readingS;     // readings take 3 to 5 looks: average
@@ -59,10 +79,10 @@ public class DynamicRate {
             lastNpuC = in.npuC;
         }
         double npuAhead = in.npuC + Math.max(0, npuSlope) * 30;
-        double hNpu = clamp((NPU_LIMIT_C - npuAhead) / BAND_C), hCpu = clamp((CPU_LIMIT_C - in.cpuC) / BAND_C);
+        double hNpu = clamp((in.npuLimitC - npuAhead) / BAND_C), hCpu = clamp((CPU_LIMIT_C - in.cpuC) / BAND_C);
         double hPower = in.charging || in.batteryPct < 0 ? 1 : in.batteryPct >= 50 ? 0.8 : Math.max(0.2, 0.2 + 0.6 * (in.batteryPct - 15) / 35.0);
         p.headroom = Math.min(Math.min(hNpu, hCpu), hPower);
-        p.headroomWhy = p.headroom == hNpu && hNpu < 1 ? String.format(Locale.US, "NPU %.0f °C%s (limit %.0f)", in.npuC, npuSlope > 0.05 ? ", rising" : "", NPU_LIMIT_C)
+        p.headroomWhy = p.headroom == hNpu && hNpu < 1 ? String.format(Locale.US, "NPU %.0f °C%s (limit %.0f)", in.npuC, npuSlope > 0.05 ? ", rising" : "", in.npuLimitC)
                 : p.headroom == hCpu && hCpu < 1 ? String.format(Locale.US, "CPU %.0f °C (limit %.0f)", in.cpuC, CPU_LIMIT_C)
                 : hPower < 1 ? (String.format(Locale.US, "on battery, %d%%", in.batteryPct)) : "cool and on external power";
 
@@ -82,6 +102,9 @@ public class DynamicRate {
         double tau = p.target > smoothed ? UP_S : DOWN_S;               // up fast, down slowly
         smoothed += (1 - Math.exp(-dt / tau)) * (p.target - smoothed);
         p.rate = Math.max(p.floor, Math.min(p.ceiling, smoothed));
+        double mix = p.ceiling > p.floor ? clamp((p.rate - p.floor) / (p.ceiling - p.floor)) : 0;
+        p.m = (1 - mix) / 335.0;
+        p.c = (1 - mix) * 0.06 * scale + mix * p.ceiling;
 
         history.addLast(p);
         while (!history.isEmpty() && nowMs - history.peekFirst().timeMs > HISTORY_MS) history.removeFirst();

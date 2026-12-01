@@ -132,7 +132,7 @@ if __name__ == "__main__":
     # Create a dummy model
     model = DualViewAQIModel(num_classes=6)
     
-    # Create fake dummy data to simulate a batch of 16 images and weather
+    # A random batch of 16 images and weather, to check the output shapes
     dummy_front = torch.randn(16, 3, 224, 224)
     dummy_rear = torch.randn(16, 3, 224, 224)
     dummy_weather = torch.randn(16, 4)

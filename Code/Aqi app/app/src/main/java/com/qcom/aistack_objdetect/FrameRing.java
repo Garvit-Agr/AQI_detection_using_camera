@@ -5,7 +5,14 @@ import org.opencv.core.Mat;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Fixed ring of the newest camera frames. */
+/**
+ * The live pipeline's frame store: a fixed number of slots holding only the newest frames of the camera feed.
+ * Every new frame goes into a slot; when all slots are full the oldest frame is discarded (its memory freed at once).
+ * So however long the camera runs, memory stays at `capacity` frames.
+ *
+ * A slot holds a front + rear pair (with one camera, the same image is used for both).
+ * Readers get copies, so the camera thread can keep replacing slots while the NPU works on a frame.
+ */
 public class FrameRing {
 
     public static class Slot {

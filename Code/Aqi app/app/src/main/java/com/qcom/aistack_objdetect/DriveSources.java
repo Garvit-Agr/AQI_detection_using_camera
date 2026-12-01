@@ -35,7 +35,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Frame sources for drive mode: recorded video, QIDK camera, USB dashcam, dashcam clips. */
+/**
+ * Where drive mode gets its frames from. Both look the same to the engine:
+ *   VIDEO   a pre-recorded drive: front.mp4 + rear.mp4 + drive.csv (made by demo/make_drive_video.py from one
+ *           continuous TRAQID stretch). The CSV gives each photo's weather, true AQI and the vehicle speed.
+ *   CAMERA  the live pipeline: camera feed -> last 5 frames -> NPU; weather from the ESP32 sensor node on USB
+ *           (else looked up on the internet), speed from GPS / motion sensor; can save a dataset while it runs.
+ * A frame is addressed by a "key": the frame number in the video or the newest camera frame. For the video, the
+ * NPU is given the raw TRAQID photo that frame shows (the zooming is only on screen).
+ */
 public class DriveSources {
 
     /** One frame, ready for the model. */
@@ -228,6 +236,15 @@ public class DriveSources {
 
     // =============================================================================================
     // CAMERA: the live pipeline
+    //   camera feed -> last 5 frames (FrameRing; older frames are discarded) -> the NPU takes the newest when a look
+    //   is due. Weather comes from the ESP32 sensor node on USB (SensorLink), else from the internet (LiveWeather).
+    //   With a PM sensor on the ESP32 the frame also carries the true AQI category, so the page can compare.
+    //   Dataset collection (DriveRecorder) saves one frame pair + one row of readings every second while it is on.
+    // Two cameras: the first is the front view, the second the rear view. One camera: its frame is used for both.
+    // testDir != null: no camera needed, the recorded drive videos are fed in as if they were the cameras.
+    // A car's dashcam can be the camera instead: live on USB in PC-camera (UVC) mode (UsbDashcam), or as a USB drive,
+    // playing its newest recorded clips about one clip late (DashcamClips).
+    // =============================================================================================
     public static class Camera implements Source {
         public static final int KEEP = 5;                       // frames kept; everything older is discarded
         public final FrameRing ring = new FrameRing(KEEP);
@@ -475,7 +492,7 @@ public class DriveSources {
             LiveWeather.Result net = weather;
             if (net != null) { w.night = net.night; w.season = net.season; }
             if (s != null && !Double.isNaN(s.tempC) && !Double.isNaN(s.humPct)) {      // the node may report PM without T/RH
-                w.tempC = s.tempC; w.humPct = s.humPct; w.source = sensorLink.isFake() ? "test" : "esp32";
+                w.tempC = s.tempC; w.humPct = s.humPct; w.source = sensorLink.isTestValues() ? "test" : "esp32";
             } else if (net != null) {
                 w.tempC = net.temperatureC; w.humPct = net.humidityPct; w.source = "internet";
             } else {

@@ -7,6 +7,8 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Drive mode, live camera: weather looked up automatically (Open-Meteo, ip-api for city location) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-feature android:name="android.hardware.camera2" android:required="false" />
     <!-- Live camera: the ESP32 sensor node on the USB port (temperature, humidity, PM) -->
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
@@ -30,7 +32,7 @@
             android:required="false" />
 
 
-        <activity android:name="com.qcom.aistack_objdetect.HomeScreenActivity"
+        <activity android:name="com.qcom.aistack_objdetect.AppHomeActivity"
             android:screenOrientation="portrait"
             android:exported="true">
             <intent-filter>
@@ -39,6 +41,21 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name="com.qcom.aistack_objdetect.HomeScreenActivity"
+            android:screenOrientation="portrait"
+            android:exported="true" />
+        <activity android:name="com.qcom.aistack_objdetect.LiveCameraActivity"
+            android:screenOrientation="portrait"
+            android:exported="true" />
+        <activity android:name="com.qcom.aistack_objdetect.OurDriveActivity"
+            android:screenOrientation="portrait"
+            android:exported="true" />
+        <activity android:name="com.qcom.aistack_objdetect.DeviceLabActivity"
+            android:screenOrientation="portrait"
+            android:exported="true" />
+        <activity android:name="com.qcom.aistack_objdetect.BenchmarkActivity"
+            android:screenOrientation="portrait"
+            android:exported="true" />
         <activity android:name="com.qcom.aistack_objdetect.MainActivity"
             android:screenOrientation="portrait">
         </activity>
@@ -61,10 +78,6 @@
             android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
             android:exported="true" />
-        <activity android:name="com.qcom.aistack_objdetect.DemoBusActivity"
-            android:screenOrientation="portrait"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
-            android:exported="false" />
         <!-- Live pipeline: the camera feed through every stage, shown live -->
         <activity android:name="com.qcom.aistack_objdetect.LivePipelineActivity"
             android:screenOrientation="portrait"

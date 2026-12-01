@@ -1,5 +1,7 @@
 //============================================================================
 // Copyright (c) 2024 Qualcomm Innovation Center, Inc. All rights reserved.
+// SPDX-License-Identifier: BSD-3-Clause-Clear
+//============================================================================
 
 package com.qcom.aistack_objdetect;
 
@@ -47,15 +49,29 @@ public class QNNHelper {
     /** Transformer + ML: AQIFormer on the selected backend (NPU/GPU/CPU) + tree meta-classifier on the CPU. */
     public static final String TRANSFORMER_ML = "libqnn_transformer_ml.so";
     /** The same network in FP16, for the GPU (the GPU back-end does not run the INT8 version). Same accuracy:
-     *  71.2% vs 71.8% INT8 on the NPU on the test set, 99% the same answers as FP32. */
+     *  71.2% vs 71.8% INT8 on the NPU on the test set, 99% the same answers as FP32 (QIDK_Platform/README.md). */
     public static final String TRANSFORMER_ML_FP16 = "libqnn_transformer_ml_fp16.so";
+
+    /** The single-view network (one photo + weather): INT8 on the NPU, FP16 on the GPU, FP32 on the CPU; see ModelChoice. */
+    public static final String TRANSFORMER_SINGLE = "libqnn_transformer_single.so";
 
     /** The model library to load for a model on a back-end: Transformer + ML is INT8 on the NPU, FP16 elsewhere. */
     public static String libraryFor(String model, String backend) {
+        if (TRANSFORMER_SINGLE.equals(model) && !backend.contains("Htp"))
+            return backend.contains("Gpu") ? "libqnn_transformer_single_fp16.so" : "libqnn_transformer_single_fp32.so";
         return TRANSFORMER_ML.equals(model) && !backend.contains("Htp") ? TRANSFORMER_ML_FP16 : model;
     }
     private String mCurrentModel = "";
-    private AqiPostProcessor mPost;
+    private AqiPostProcessor mPost, mPostWeather;
+    private int mSide = ModelChoice.FRONT;
+
+    /** Single view: which photo it reads (ModelChoice.FRONT / REAR / BOTH). */
+    public int side() { return mSide; }
+
+    /** Front, rear or both for the single-view network, without reloading it. */
+    public void setSide(int side) { mSide = ModelChoice.clampSide(side); }
+
+    private boolean single() { return TRANSFORMER_SINGLE.equals(mCurrentModel); }
     public native int deinitQNN();
 
 
@@ -63,6 +79,16 @@ public class QNNHelper {
      * This method loads ML models on selected runtime
      */
     public boolean loadingMODELS(String runtime_var, String dlc_name, String perf_profile) {
+        if (TRANSFORMER_SINGLE.equals(dlc_name)) setSide(ModelChoice.side(mApplication));
+        if (TRANSFORMER_SINGLE.equals(dlc_name) && mPostWeather == null) {
+            try {
+                mPostWeather = new AqiPostProcessor(mApplication.getAssets().open("postprocess.json"),
+                                                    mApplication.getAssets().open("trees_weather.bin"));
+            } catch (Exception e) {
+                Log.e("QNNHelper", "Failed to load trees_weather.bin", e);
+                return false;
+            }
+        }
         mCurrentModel = dlc_name;
         if (TRANSFORMER_ML.equals(dlc_name) && mPost == null) {
             try {
@@ -156,8 +182,8 @@ public class QNNHelper {
     public void setTta(boolean on) { mTta = on; }
 
     /**
-     * Same as below, but takes the images as Mats so it can make the 4 TTA views when TTA is on. With TTA the model
-     * runs once per view and the class probabilities are averaged.
+     * Same as below, but takes the images as Mats so it can make the 4 TTA views when TTA is on.
+     * With TTA the model runs once per view and the class probabilities are averaged.
      */
     public float[] inferAQIAuto(Mat front, Mat rear, float[] weatherData) {
         return inferAQIAuto(MAIN, front, rear, weatherData);
@@ -165,6 +191,7 @@ public class QNNHelper {
 
     /** Same, on a chosen instance (MAIN or SECOND). Safe to call from two threads at once, one per slot. */
     public float[] inferAQIAuto(int slot, Mat front, Mat rear, float[] weatherData) {
+        if (single()) return inferSingle(slot, front, rear, weatherData, null);
         // haze numbers for the trees: once per sample, from the original photos (not from each TTA view)
         double[] haze = TRANSFORMER_ML.equals(mCurrentModel) ? HazeFeatures.pair(front, rear) : null;
         if (!mTta) return inferAQIAuto(slot, front.getNativeObjAddr(), rear.getNativeObjAddr(), weatherData, haze);
@@ -198,6 +225,7 @@ public class QNNHelper {
 
     /** The same answer as inferAQIAuto, with the time of each stage added to t. */
     public float[] inferAQITimed(int slot, Mat front, Mat rear, float[] weatherData, Timing t) {
+        if (single()) return inferSingle(slot, front, rear, weatherData, t);
         long a = System.nanoTime();
         double[] haze = TRANSFORMER_ML.equals(mCurrentModel) ? HazeFeatures.pair(front, rear) : null;
         t.hazeNs += System.nanoTime() - a;
@@ -250,6 +278,65 @@ public class QNNHelper {
         return out;
     }
 
+    /**
+     * The single-view network on the chosen photo (front, rear, or both), once per TTA view; the probabilities are
+     * averaged over the views (and photos) and blended with the weather trees.
+     */
+    private float[] inferSingle(int slot, Mat front, Mat rear, float[] weatherData, Timing t) {
+        if (mPostWeather == null) return null;
+        float[] w = singleWeather(weatherData);
+        Mat[] photos = mSide == ModelChoice.BOTH ? new Mat[]{front, rear} : new Mat[]{mSide == ModelChoice.REAR ? rear : front};
+        int views = mTta ? TestTimeAugmentation.VIEWS : 1;
+        double[] net = new double[6];
+        int photosUsed = 0;
+        for (Mat photo : photos) {
+            double[] sum = new double[6];
+            int used = 0;
+            for (int v = 0; v < views; v++) {
+                long b = System.nanoTime();
+                Mat m = mTta ? TestTimeAugmentation.view(photo, v) : photo;
+                if (t != null) t.viewsNs += System.nanoTime() - b;
+                long e0 = execNs(slot), c0 = System.nanoTime();
+                float[] packed = inferAQIFull(slot, m.getNativeObjAddr(), 0, w);
+                if (t != null) {
+                    long npu = execNs(slot) - e0;
+                    t.npuNs += npu;
+                    t.prepareNs += System.nanoTime() - c0 - npu;
+                    t.views++;
+                }
+                if (mTta) m.release();
+                if (packed == null || packed.length != 267) continue;
+                double[] p = softmax(java.util.Arrays.copyOfRange(packed, 0, 6));
+                for (int c = 0; c < 6; c++) sum[c] += p[c];
+                used++;
+            }
+            if (used == 0) continue;
+            for (int c = 0; c < 6; c++) net[c] += sum[c] / used;
+            photosUsed++;
+        }
+        if (photosUsed == 0) return null;
+        long d0 = System.nanoTime();
+        float[] out = singleBlend(net, photosUsed, w);
+        if (t != null) t.treesNs += System.nanoTime() - d0;
+        return out;
+    }
+
+    private float[] singleWeather(float[] weatherData) {
+        double temp = weatherData[0] * 5.61 + 30.99, hum = weatherData[1] * 13.62 + 38.61;
+        String season = weatherData[2] < 0.5f ? "Summer" : (weatherData[2] < 1.5f ? "Winter" : "Monsoon");
+        return mPostWeather.weatherInput(temp, hum, season, weatherData[3] > 0.5f ? "Night" : "Day");
+    }
+
+    /** sum of n photos' probabilities -> their average, blended with the weather trees, as log probabilities. */
+    private float[] singleBlend(double[] sum, int n, float[] w) {
+        double[] net = new double[6];
+        for (int c = 0; c < 6; c++) net[c] = sum[c] / n;
+        double[] p = mPostWeather.blendNetwork(net, w, ModelChoice.SINGLE_ALPHA[mSide]);
+        float[] out = new float[6];
+        for (int i = 0; i < 6; i++) out[i] = (float) Math.log(Math.max(p[i], 1e-9));
+        return out;
+    }
+
     private static double[] softmax(float[] z) {
         double max = Double.NEGATIVE_INFINITY, total = 0;
         for (float v : z) max = Math.max(max, v);
@@ -261,8 +348,8 @@ public class QNNHelper {
 
     /**
      * Single entry point for the AQI models. For Transformer + ML it returns log(final probabilities) so that the
-     * softmax the UI applies gives back exactly the blended (network + trees) probabilities. weatherData uses the
-     * app's scaling: {(temp-30.99)/5.61, (hum-38.61)/13.62, season(0 Summer,1 Winter,2 Monsoon), day(0)/night(1)}.
+     * softmax the UI applies gives back exactly the blended (network + trees) probabilities.
+     * weatherData uses the app's scaling: {(temp-30.99)/5.61, (hum-38.61)/13.62, season(0 Summer,1 Winter,2 Monsoon), day(0)/night(1)}.
      */
     public float[] inferAQIAuto(long frontMatAddr, long rearMatAddr, float[] weatherData) {
         return inferAQIAuto(MAIN, frontMatAddr, rearMatAddr, weatherData);
@@ -273,6 +360,21 @@ public class QNNHelper {
     }
 
     private float[] inferAQIAuto(int slot, long frontMatAddr, long rearMatAddr, float[] weatherData, double[] haze) {
+        if (single()) {                                                // no TTA here: these callers pass native images
+            long[] photos = mSide == ModelChoice.BOTH ? new long[]{frontMatAddr, rearMatAddr}
+                    : new long[]{mSide == ModelChoice.REAR ? rearMatAddr : frontMatAddr};
+            float[] w = singleWeather(weatherData);
+            double[] net = new double[6];
+            int n = 0;
+            for (long a : photos) {
+                float[] packed = inferAQIFull(slot, a, 0, w);
+                if (packed == null || packed.length != 267) continue;
+                double[] p = softmax(java.util.Arrays.copyOfRange(packed, 0, 6));
+                for (int c = 0; c < 6; c++) net[c] += p[c];
+                n++;
+            }
+            return n == 0 ? null : singleBlend(net, n, w);
+        }
         if (!TRANSFORMER_ML.equals(mCurrentModel)) return inferAQI(slot, frontMatAddr, rearMatAddr, weatherData);
         if (mPost == null) return null;
         double temp = weatherData[0] * 5.61 + 30.99;

@@ -12,7 +12,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
-/** CPU side of the model: haze features, tree classifier and the final blend. */
+/**
+ * CPU side of the AQIFormer + tree pipeline.
+ *
+ * NPU (SNPE .dlc) gives: aqi_logits[6], season_logits[3], time_logits[2], last_token[256].
+ * This class turns those into the 46 features the trees were trained on (plus 12 haze numbers from the photos), runs the trees,
+ * blends with the network's own probabilities and returns the final class.
+ *
+ * Files (from QIDK_RF_Package): postprocess.json and trees.bin, e.g. in res/raw/.
+ */
 public class AqiPostProcessor {
 
     public static final String[] CLASS_NAMES =
@@ -79,6 +87,22 @@ public class AqiPostProcessor {
     public double[] predictProba(float[] aqiLogits, float[] seasonLogits, float[] timeLogits,
                                  float[] lastToken, float[] weather) {
         return predictProba(aqiLogits, seasonLogits, timeLogits, lastToken, weather, null);
+    }
+
+    /**
+     * The single-image network: its class probabilities (already averaged over views / photos) blended with the trees,
+     * with the network's share given. Only the weather features matter to the weather trees, the rest are neutral.
+     */
+    public double[] blendNetwork(double[] netProbs, float[] weather, double share) {
+        float[] logits = new float[numClasses];
+        for (int c = 0; c < numClasses; c++) logits[c] = (float) Math.log(Math.max(netProbs[c], 1e-9));
+        float[] token = new float[pcaMean.length];
+        for (int i = 0; i < token.length; i++) token[i] = (float) pcaMean[i];
+        double[] x = buildFeatures(netProbs, logits, new float[3], new float[2], token, weather, null);
+        double[] treeProbs = isXgb ? xgbProba(x) : rfProba(x);
+        double[] out = new double[numClasses];
+        for (int c = 0; c < numClasses; c++) out[c] = share * netProbs[c] + (1.0 - share) * treeProbs[c];
+        return out;
     }
 
     /** haze: the 12 HazeFeatures of the original front + rear photos (features 46..57), or null for zeros. */

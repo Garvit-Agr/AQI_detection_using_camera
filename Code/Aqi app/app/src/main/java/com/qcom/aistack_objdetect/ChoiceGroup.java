@@ -2,7 +2,10 @@ package com.qcom.aistack_objdetect;
 
 import android.widget.RadioGroup;
 
-/** Segmented control built on a RadioGroup, used like a Spinner. */
+/**
+ * An iOS-style segmented control (e.g. Day | Night) built from a RadioGroup, used the same way the old Spinner was:
+ * getSelectedItem() returns the label, setSelection(i) selects the i-th segment.
+ */
 public class ChoiceGroup {
     public interface Listener { void onChanged(int index); }
 

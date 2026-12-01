@@ -1,0 +1,26 @@
+--- Utils/IOTensor.cpp
++++ Utils/IOTensor.cpp
+@@ -188,8 +188,14 @@
+       }
+       break;
+ 
++    case QNN_DATATYPE_FLOAT_32:
++      memcpy(QNN_TENSOR_GET_CLIENT_BUF(tensor).data,
++             floatBuffer,
++             datautil::calculateElementCount(dims) * sizeof(float));
++      break;
++
+     default:
+-      QNN_ERROR("Datatype not supported yet!");
++      QNN_ERROR("Datatype not supported yet! Type = %d", (int)QNN_TENSOR_GET_DATA_TYPE(tensor));
+       returnStatus = StatusCode::FAILURE;
+       break;
+   }
+@@ -513,6 +519,7 @@
+       break;
+ 
+     case QNN_DATATYPE_UINT_16:
++    case QNN_DATATYPE_FLOAT_16:
+     case QNN_DATATYPE_UFIXED_POINT_16:
+       QNN_DEBUG("allocating uint16_t buffer");
+       returnStatus = allocateBuffer<uint16_t>(reinterpret_cast<uint16_t**>(buffer), elementCount);

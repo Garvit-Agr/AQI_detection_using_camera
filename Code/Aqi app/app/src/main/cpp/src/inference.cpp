@@ -1,5 +1,7 @@
 //============================================================================
 // Copyright (c) 2024 Qualcomm Innovation Center, Inc. All rights reserved.
+// SPDX-License-Identifier: BSD-3-Clause-Clear
+//============================================================================
 
 #include <jni.h>
 #include <string>
@@ -106,7 +108,7 @@ sample_app::StatusCode setPerfConfig(const std::string& perfLevel) {
     // Per-profile settings
     // -------------------------------------------------------------------------
     GlobalperfLevel = perfLevel;
-
+    
     if (perfLevel == "burst") {
         dcvsConfig.dcvsV3Config.dcvsEnable              = 0;
         dcvsConfig.dcvsV3Config.sleepLatency            = 40;
@@ -311,7 +313,7 @@ static std::string build_into(std::unique_ptr<sample_app::QnnSampleApp>& target,
 //        LOGE(outputLogger);
         return outputLogger;
     }
-
+    
     auto devicePropertySupportStatus = target->isDevicePropertySupported();
     if (sample_app::StatusCode::FAILURE != devicePropertySupportStatus) {
         auto createDeviceStatus = target->createDevice();
@@ -323,7 +325,7 @@ static std::string build_into(std::unique_ptr<sample_app::QnnSampleApp>& target,
     }
 
     // --------- added for setting performance profile ------------------
-
+    
     bool isHtpBackend = (backEndPath.find("Htp") != std::string::npos ||
                      backEndPath.find("Dsp") != std::string::npos);
 
@@ -335,17 +337,17 @@ static std::string build_into(std::unique_ptr<sample_app::QnnSampleApp>& target,
                 "build_network: deviceGetInfrastructure failed");
             return "deviceGetInfrastructure failed";
         }
-
+    
         sg_htpInfra = static_cast<QnnHtpDevice_Infrastructure_t*>(deviceInfra); //removed auto
         sg_perfInfra   = &(sg_htpInfra->perfInfra);
-
+    
         auto perfErr = sg_perfInfra->createPowerConfigId(0, 0, &sg_powerConfigId);
         if (perfErr != QNN_SUCCESS) {
             __android_log_print(ANDROID_LOG_ERROR, "QNN",
                 "build_network: createPowerConfigId failed");
             return "createPowerConfigId failed";
         }
-
+    
         if (setPerfConfig(perfLevel) != sample_app::StatusCode::SUCCESS) {
             __android_log_print(ANDROID_LOG_WARN, "QNN",
                 "build_network: setPerfConfig failed (non-fatal, continuing)");
@@ -355,7 +357,7 @@ static std::string build_into(std::unique_ptr<sample_app::QnnSampleApp>& target,
             "build_network: Non-HTP backend detected � skipping perf infra setup");
     }
     //---------------------------------------------------------------------------
-
+    
     if (sample_app::StatusCode::SUCCESS != target->initializeProfiling()) {
         outputLogger = "Profiling Initialization failure";
 //        LOGE(outputLogger);
@@ -454,7 +456,7 @@ bool executeModel(cv::Mat &img, int orig_width, int orig_height, int &numberofob
     __android_log_print(ANDROID_LOG_WARN, "QNN",
         "executeModel: setPerfConfig failed before inference");
     }
-
+    
     execStatus_thread  = app->executeGraphs(reinterpret_cast<float32_t *>(img.data),out,dims);
     sample_app::StatusCode execStatus = execStatus_thread;
     ATrace_endSection();

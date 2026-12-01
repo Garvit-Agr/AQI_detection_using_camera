@@ -1,97 +1,69 @@
-# QIDK AQI app
+# Final AQI App (QIDK)
 
-Android app for the QIDK (SM8650, Hexagon HTP V75). Package `com.qcom.aistack_objdetect`.
+This is the Android app that runs on our Qualcomm QIDK in the final demo. It predicts the CPCB air-quality class from
+two dashcam photos plus the weather, on the Hexagon NPU, and it can do that live on a moving vehicle.
 
-It classifies air quality into the 6 CPCB AQI classes (Good to Severe) from a front + rear traffic photo pair plus
-temperature, humidity, season and day/night.
+**To build and run it, follow [`setup.md`](setup.md).** You'll get the exact app we demoed.
 
-## Model
+![The app's pages](../../Demos/images/app_home.jpg)
 
-DualViewAQIModel: two ResNet-50 branches (front, rear), a weather-aware transformer (6 layers), and heads for AQI
-class, season and time of day, running INT8 on the NPU. On the CPU, gradient-boosted trees use the weather inputs and
-12 haze features from the photos; the final answer is 0.4 x network + 0.6 x trees. Each reading averages 4
-test-time-augmentation views.
+## What the app does
 
-| | Accuracy (1,977 TRAQID test pairs) |
+The home page shows the idea as a tree: the city server at the top, buses under it, this QIDK as bus 4, and the
+model-testing machine under it. Three pages hang off it:
+
+**Model Testing (Benchmark).**
+- Pick a model: Transformer + ML (the final one), the single-view model, the Transformer alone, ResNet-50 or
+  MobileNetV3.
+- Run one photo, or the whole 1,977-pair test set, on the NPU, GPU or CPU.
+- It shows accuracy, accuracy per class, photos per second and time per photo.
+- It also shows the chip: a temperature dial where you drag the power-saver limit, temperature and NPU-load graphs,
+  and where the time of one photo goes.
+- Final model on the NPU: **77.8%** at about **43 photos/s**.
+
+**Drive mode.**
+- Plays our own 19 Nov 2026 drive (front and rear phone videos, in real time), the best 3 minutes.
+- The NPU reads it live.
+- How often it looks comes from the speed rule f(v), rounded up to whole readings each second.
+- The answer passes the jump guard before it's shown.
+- The page compares it, second by second, with our Air Node sensor.
+
+**Fleet demo.**
+- 15 buses, each replaying its own 2-minute part of our drive, all read for real on this one NPU.
+- Each bus has its own f(v), jump guard and auto power.
+- Every reading goes to the laptop server, which shows the city map. The class on each bus matches the server.
+
+## How a reading works
+
+1. **4 views of each photo:** original, middle band, CLAHE contrast and light blur.
+2. **NPU:** AQIFormer INT8 runs on each view, and the results are averaged.
+3. **CPU:** 58 numbers go to 1,800 XGBoost trees. The final answer is 0.4 × network + 0.6 × trees.
+4. **Jump guard:** a jump of 2+ classes is shown only if the next reading agrees.
+5. **Auto power:** Burst until the NPU reaches your limit, then Power saver until it is under 95% of it.
+
+## Where the code is
+
+| Path | What |
 |---|---|
-| Network + TTA | 73.5% |
-| + weather trees | 75.5% |
-| + haze features (final app) | 77.8% |
-| Whole days held out | about 62% |
+| `app/src/main/java/com/qcom/aistack_objdetect/` | All app code (Java). |
+| ↳ `AppHomeActivity` | The home page and its tree. |
+| ↳ `BenchmarkActivity`, `BenchmarkPipeline` | Model testing: loader threads → 8-slot queue → NPU → trees → scorer. |
+| ↳ `OurDriveActivity`, `DriveBatchPlan`, `DynamicRate` | Drive mode, the one-second look windows and the f(v) rule. |
+| ↳ `DemoActivity`, `LiveFleet`, `FleetLink` | The 15-bus fleet and its link to the server. |
+| ↳ `QNNHelper`, `AqiPostProcessor`, `AqiSmoother` | NPU inference with 4 views, the trees and blend, and the jump guard. |
+| ↳ `QidkPanel`, `ThermoGauge`, `LiveChart`, `FvView`, `JumpGuardView` | The device panels and charts. |
+| `app/src/main/cpp/` | Native code: loading and running the QNN models (`src/`, `include/`). |
+| `app/src/main/assets/` | Tree models, post-processing settings, the test split and map pictures (the big QNN model files are downloaded). |
+| `patches/IOTensor.cpp.patch` | Our one change to Qualcomm's sample code: float32 / float16 input tensors. |
+| `get_dependencies.sh` | Downloads or copies everything not stored in git. |
+| `tools/push_data_to_qidk.sh`, `tools/drive_data/` | Puts our 19 Nov drive and the 15-bus fleet on the QIDK. |
 
-NPU time is about 1.5 ms per view, about 43 ms for a full reading.
+## Not in git (fetched by `get_dependencies.sh`)
 
-## Folders
+| What | Size | From |
+|---|---|---|
+| OpenCV 4.13.0 Android SDK | ~950 MB | opencv.org (SourceForge) |
+| QNN runtime libraries and SDK sample sources | ~600 MB | your Qualcomm QAIRT 2.47 SDK |
+| Our compiled models (8 `.so` + 4 `.bin`) | 1.7 GB | this repository's release `final-app` |
 
-| Folder | What |
-|---|---|
-| `app/` | The Android app: Java, C++/JNI, resources, models (`assets/`), QNN libraries (`jniLibs/`) |
-| `sdk/` | OpenCV for Android (arm64 only) |
-| `tools/` | Scripts that make the on-device data and push it to a QIDK |
-| `qidk-data/drive/` | Pre-recorded drive used by Drive mode |
-
-Models and native libraries are stored with Git LFS (`git lfs install` before cloning).
-
-## Requirements
-
-- Android Studio or the command line with JDK 17
-- Android SDK 34, NDK 26.1.10909125, CMake 3.18+
-- Git LFS (models and native libraries)
-- A QIDK with `adb` access
-
-Create `local.properties` with your SDK path (`sdk.dir=/path/to/Android/Sdk`) if Android Studio does not do it.
-
-## Build and install
-
-```bash
-./gradlew assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
-
-Then copy the run-time data (benchmark photos, drive video, optional demo fleet):
-
-```bash
-tools/push_qidk_data.sh /path/to/TRAQID [/path/to/demo_fleet_out]
-```
-
-## What is in the app
-
-| Page | What it does |
-|---|---|
-| Home | Run the model on a test pair, or benchmark the 1,977 test pairs (accuracy, latency, FPS, temperatures). |
-| Drive mode | A pre-recorded drive played as a live feed; look rate set by speed, power mode set by NPU temperature. |
-| Live pipeline | Camera feed through every stage: frames, change watch, NPU, sensors, area map, look rate, dataset. |
-| Project demo | 13 simulated buses building a city AQI map on one QIDK. |
-| Recorded drive | Runs the model on a dashcam drive (front + rear clips + `plan.csv`) and writes `readings.csv`. |
-| Latency test | Time per reading, split by stage. |
-
-## Models
-
-| File | Model |
-|---|---|
-| `assets/qnn_transformer_ml.bin`, `jniLibs/.../libqnn_transformer_ml.so` | Transformer + ML (default), INT8 |
-| `jniLibs/.../libqnn_transformer_ml_fp16.so` | Same network in FP16 for the GPU |
-| `assets/qnn_transformer.bin`, `libqnn_transformer.so` | Transformer only |
-| `assets/qnn_resnet.bin`, `libqnn_resnet.so` | ResNet-50 baseline |
-| `assets/qnn_mobilenet.bin`, `libqnn_mobilenet.so` | MobileNetV3 baseline |
-| `assets/trees.bin`, `assets/postprocess.json` | Tree classifier and blend settings |
-
-Only the QNN libraries this chip needs are included (CPU, GPU, HTP with the V75 stub/skel, System).
-
-## adb shortcuts
-
-```bash
-adb shell am start -n com.qcom.aistack_objdetect/.DriveActivity --es source video --ez demo true
-adb shell am start -n com.qcom.aistack_objdetect/.LivePipelineActivity --es source test --ez fake_sensor true
-adb shell am start -n com.qcom.aistack_objdetect/.RecordedDriveActivity --es drive <name> --ez autorun true
-adb shell am start -n com.qcom.aistack_objdetect/.LatencyTestActivity --ez autorun true --es power burst --ei runs 40
-adb shell am start -n com.qcom.aistack_objdetect/.DemoActivity
-```
-
-Live pipeline extras: `--ez fake_sensor`, `--ez record`, `--es server http://<laptop>:8765`, `--es test_gps "lat,lon"`,
-`--ez test_route true`, `--es source test|camera|usb|clips`.
-
-## Sensor node
-
-An ESP32 sensor node on the USB port is read at 115200 baud (CP210x, CH340 or CDC). Lines like
-`AQ,<temp>,<hum>,<pm25>,<pm10>` and the Air Node's `[DATA] ...` lines are both understood.
+The QNN SDK files are Qualcomm's and can't be shared here, so you need your own copy of QAIRT 2.47.

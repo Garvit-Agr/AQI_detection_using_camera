@@ -23,7 +23,16 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-/** Scores every TTA view on the test set (study tool, started over adb). */
+/**
+ * Study tool (not part of the normal app, started over adb):
+ *   adb shell am start -n com.qcom.aistack_objdetect/.TtaStudyActivity [--es model libqnn_transformer.so] [--ei start 1600]
+ * --ei start N continues from test sample N into a separate file (..._fromN.csv), e.g. after the app was stopped.
+ *
+ * For every test sample it runs the model on the NPU once per TTA view (original, mirrored, upside down,
+ * brighter x1.1, mirrored + darker x0.95), separately, and writes the final class probabilities of each view to
+ * files/tta_views_<model>.csv. Any combination of views can then be scored offline by averaging those rows,
+ * which is exactly what the app's TTA does, without running the model again.
+ */
 public class TtaStudyActivity extends AppCompatActivity {
 
     private TextView text;

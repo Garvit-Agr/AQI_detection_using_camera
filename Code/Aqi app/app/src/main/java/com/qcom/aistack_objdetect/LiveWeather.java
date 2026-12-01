@@ -18,7 +18,15 @@ import java.util.Calendar;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-/** Temperature and humidity for the model: sensor node, then internet, then defaults. */
+/**
+ * Gets the weather inputs of the model automatically:
+ *
+ *   1. Where are we?  GPS (precise) -> network location -> internet address (city level)
+ *   2. Weather there: Open-Meteo (free, no key) gives temperature, humidity and day/night
+ *   3. Season:        from the month, same months as the TRAQID dataset
+ *
+ * Runs blocking network calls, so call fetch() from a background thread.
+ */
 public class LiveWeather {
 
     private static final String TAG = "LiveWeather";

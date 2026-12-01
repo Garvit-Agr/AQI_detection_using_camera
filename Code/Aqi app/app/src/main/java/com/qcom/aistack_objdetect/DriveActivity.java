@@ -27,7 +27,17 @@ import java.io.File;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Drive mode screen. */
+/**
+ * Drive mode: the screen of a unit mounted in a vehicle. It has no settings; it only shows what the system senses
+ * and what it decided (see AutoController). At start it asks once where the frames come from:
+ *   Pre-recorded drive   front.mp4 + rear.mp4 + drive.csv in <app files>/drive/ (see demo/make_drive_video.py)
+ *   Live camera          the camera feed -> last 5 frames -> NPU (Nyquist rule); weather from the ESP32 on USB or the
+ *                        internet; "Save dataset" stores a frame and a row of readings every second
+ * For demonstrations, a long-press on the title shows a speed slider that replaces the vehicle speed.
+ * For testing over adb:
+ *   adb shell am start -n com.qcom.aistack_objdetect/.DriveActivity --es source video --ez demo true --ef speed 100
+ *   ... --es source camera_test --ez test_sensor true --ez record true     (live pipeline without camera or ESP32)
+ */
 public class DriveActivity extends AppCompatActivity {
 
     // iOS system colours: Good green, Moderate yellow, Poor red
@@ -293,9 +303,9 @@ public class DriveActivity extends AppCompatActivity {
         }
         if (i.hasExtra("full_cutoff") && cutoffBar != null)         // adb: --ef full_cutoff 75 (Full load's Auto limit)
             cutoffBar.setProgress((int) (i.getFloatExtra("full_cutoff", 90) - cutoffMinC));
-        if (source instanceof DriveSources.Camera) {          // adb: --ez fake_sensor true, --ez record true|false
+        if (source instanceof DriveSources.Camera) {          // adb: --ez test_sensor true, --ez record true|false
             DriveSources.Camera cam = (DriveSources.Camera) source;
-            if (i.hasExtra("fake_sensor")) cam.sensorLink.setFake(i.getBooleanExtra("fake_sensor", false));
+            if (i.hasExtra("test_sensor")) cam.sensorLink.setTestValues(i.getBooleanExtra("test_sensor", false));
             if (i.hasExtra("record")) setRecording(cam, i.getBooleanExtra("record", false));
         }
         if (i.hasExtra("speed")) slider.setValue(Math.max(0, Math.min(350, Math.round(i.getFloatExtra("speed", 0) / 10f) * 10f)));
@@ -547,7 +557,7 @@ public class DriveActivity extends AppCompatActivity {
         SensorLink.Reading r = cam.sensorLink.fresh();
         DriveSources.Camera.Weather w = cam.weatherNow();
         if (r != null) {
-            liveSensor.setText(String.format("%s:  %.1f °C  ·  %.0f %% humidity", cam.sensorLink.isFake() ? "Test values" : "ESP32", r.tempC, r.humPct)
+            liveSensor.setText(String.format("%s:  %.1f °C  ·  %.0f %% humidity", cam.sensorLink.isTestValues() ? "Test values" : "ESP32", r.tempC, r.humPct)
                     + (r.hasPm() ? String.format("  ·  PM2.5 %.0f  ·  PM10 %.0f", r.pm25, r.pm10) : "  ·  no PM sensor"));
         } else {
             liveSensor.setText(cam.sensorLink.status() + "  ·  weather " + ("internet".equals(w.source)

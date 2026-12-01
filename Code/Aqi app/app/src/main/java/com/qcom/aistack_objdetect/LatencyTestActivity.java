@@ -43,7 +43,21 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/** Latency test: time per reading, split by stage. */
+/**
+ * Latency test: how long one reading takes, from reading the pictures to the answer, and where the time goes.
+ *
+ * The same reading (Transformer + ML on the NPU, 4 TTA views, trees on the CPU) is timed with three inputs:
+ *   Memory · photos         a front + rear photo pair decoded from files (PNG)
+ *   Memory · dashcam video  a front + rear frame decoded from the recorded dashcam videos
+ *   Live camera             a frame from the QIDK's camera, used as both front and rear (the QIDK takes one camera;
+ *                           point it at a monitor: the answer does not matter here, only the time)
+ * Stages: read (decode or camera frame conversion), haze numbers, TTA views, prepare (resize + normalise), NPU call,
+ * trees. For the camera, the time from the sensor's exposure to the frame reaching the app is measured too.
+ * Every run is saved to files/latency/latency_<time>.csv.
+ *
+ * adb: am start -n com.qcom.aistack_objdetect/.LatencyTestActivity --ez autorun true [--es power burst|power_saver]
+ *      [--ez tta true|false] [--ei runs 40]
+ */
 public class LatencyTestActivity extends AppCompatActivity {
 
     private static final String TAG = "LatencyTest";

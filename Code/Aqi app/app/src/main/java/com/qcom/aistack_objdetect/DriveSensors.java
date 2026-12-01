@@ -18,7 +18,13 @@ import android.os.Bundle;
 import android.os.Looper;
 import android.os.PowerManager;
 
-/** GPS speed, motion and thermal sensors used by drive mode. */
+/**
+ * Everything drive mode senses by itself, with no user input:
+ *   speed        GPS speed when there is a fix; otherwise the accelerometer tells moving vs stopped
+ *   temperature  CPU / GPU / NPU thermal sensors + Android's own thermal status
+ *   power        battery level and whether it is charging (e.g. on the car charger)
+ * A demo speed can override GPS for a demonstration (shown as "demo" everywhere).
+ */
 public class DriveSensors implements SensorEventListener, LocationListener {
 
     private static final long GPS_FRESH_MS = 5000;
@@ -70,9 +76,9 @@ public class DriveSensors implements SensorEventListener, LocationListener {
         try { location.removeUpdates(this); } catch (Exception ignored) { }
     }
 
-    private volatile double[] testFix;                       // {lat, lon, km/h}: a made-up position, for tests indoors
+    private volatile double[] testFix;                       // {lat, lon, km/h}: a fixed position, for tests indoors
 
-    /** A made-up position instead of GPS (null = real GPS again). Readings placed with it must be marked as tests. */
+    /** A fixed test position instead of GPS (null = real GPS again). Readings placed with it must be marked as tests. */
     public void setTestFix(double[] latLonKmh) { testFix = latLonKmh; }
     public boolean isTestFix() { return testFix != null; }
 
@@ -92,10 +98,10 @@ public class DriveSensors implements SensorEventListener, LocationListener {
         in.moving = isMoving();
         if (demoKmh != null) {
             in.speedKmh = demoKmh;
-            in.speedSource = "simulated with the demo slider";
+            in.speedSource = "set with the demo slider";
         } else if (testFix != null) {
             in.speedKmh = testFix[2];
-            in.speedSource = "test position (not real GPS)";
+            in.speedSource = "test position";
         } else if (gpsKmh >= 0 && System.currentTimeMillis() - gpsMs < GPS_FRESH_MS) {
             in.speedKmh = gpsKmh;
             in.speedSource = "from GPS";

@@ -17,7 +17,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Reads finished clips from a dashcam connected as USB storage. */
+/**
+ * A dashcam connected as a USB drive ("mass storage"), for dashcams that have no PC-camera mode. Nearly every dashcam
+ * can do this. The dashcam keeps recording clips (usually 1–3 min each) onto its card; this plays the newest finished
+ * clip in real time, then the next one, so the pipeline sees the road about one clip late.
+ *
+ * The folder is picked once with Android's file picker (the drive's DCIM or video folder); the choice is remembered.
+ * Dual dashcams write the rear camera as a separate file: a clip whose name differs only in F → R (e.g.
+ * 20240101_101500_F.MP4 / ..._R.MP4), or the same name in a folder called Rear / Back, is used as the rear view.
+ */
 public class DashcamClips {
 
     private static final String TAG = "DashcamClips";

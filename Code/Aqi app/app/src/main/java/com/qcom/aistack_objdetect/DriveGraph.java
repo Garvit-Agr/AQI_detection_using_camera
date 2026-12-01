@@ -12,7 +12,15 @@ import android.view.View;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Drive mode graphs over the last 2 minutes. */
+/**
+ * The drive-mode graphs: the last 2 minutes, one point per second, newest on the right. Five panels, each with its
+ * current value in the title and labelled values on the left:
+ *   Vehicle speed           km/h
+ *   NPU FPS                 looks per second asked (background = NPU power mode); a lane marks each second the NPU looked
+ *   Temperature             NPU, CPU and GPU, labelled to 0.1 °C
+ *   Predicted AQI           the category shown on the card, over time
+ *   Predicted vs actual     two colour strips (predicted, sensor) with the category written in, and a match strip under them
+ */
 public class DriveGraph extends View {
 
     private static final int SECONDS = 120;
@@ -63,7 +71,7 @@ public class DriveGraph extends View {
         for (DriveEngine.Tick t : data) maxSpeed = Math.max(maxSpeed, t.speedKmh);
         final double ms = Math.ceil(maxSpeed / 25) * 25;
         boolean demo = now != null && now.demo;
-        y = title(c, y, "Vehicle speed" + (demo ? " (simulated)" : ""), now == null ? "" : String.format("%.0f km/h", now.speedKmh), BLUE, left, right);
+        y = title(c, y, "Vehicle speed" + (demo ? " (demo slider)" : ""), now == null ? "" : String.format("%.0f km/h", now.speedKmh), BLUE, left, right);
         axisLabels(c, left, right, y, band, 0, ms, 4, "%.0f");
         plot(c, left, y, right, band, BLUE, t -> t.speedKmh / ms);
         timeAxis(c, left, right, y + band);

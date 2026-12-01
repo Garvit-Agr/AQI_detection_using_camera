@@ -1,6 +1,6 @@
 package com.qcom.aistack_objdetect;
 
-/** Frame rate of the demo pages. */
+/** The screen's own frame rate on the demo pages (frames drawn per second). */
 final class DemoStats {
     static volatile double fps;
     static final long FRAME_NS = 30_000_000L;             // draw at most ~30 times a second

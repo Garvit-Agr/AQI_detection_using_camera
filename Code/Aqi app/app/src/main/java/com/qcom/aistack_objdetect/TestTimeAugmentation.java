@@ -11,7 +11,22 @@ import org.opencv.imgproc.Imgproc;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Test-time augmentation: 4 views per image pair, probabilities averaged. */
+/**
+ * Test-time augmentation (TTA): instead of one prediction, run the model on 4 versions of the same
+ * front/rear images (made here, from the frame the NPU was given) and average the class probabilities:
+ *
+ *   1. the original image
+ *   2. middle band: the horizontal strip from 15% to 75% of the height (the road and the distance, little sky)
+ *   3. CLAHE: local contrast on the brightness only (clip limit 2.0, 8 x 8 tiles)
+ *   4. light blur (Gaussian 5x5, sigma 1.2)
+ *
+ * The best set with the original measured on the QIDK NPU (08_Documentation/Accuracy_Ideas): 73.5% (74.2% with the
+ * AQI memory), against 71.4% with the original alone and 72.1% with the old 5 Colab views, for 4/5 of their NPU time.
+ * Same view code as the TTA study (TtaStudyActivity "extra" views), so the measured numbers apply.
+ *
+ * The old 5 views (as in the Colab evaluation, DPC_ADVANCE_V2/interpret.py) are kept in colabView() for the
+ * TTA study tool: original, horizontal flip, vertical flip, x1.1 (brighter), horizontal flip x0.95 (darker).
+ */
 public class TestTimeAugmentation {
 
     public static final int VIEWS = 4;

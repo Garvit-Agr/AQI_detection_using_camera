@@ -11,7 +11,19 @@ import org.opencv.imgproc.Imgproc;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Twelve haze/visibility features (six per view) for the tree model. */
+/**
+ * Haze / visibility numbers read straight from a photo, as extra inputs for the tree model (features 46..57: six for
+ * the front photo, six for the rear). Computed on the photo shrunk to 320 x 180:
+ *
+ *   dark          mean of the dark channel (min of R, G, B, 7 x 7 minimum filter): haze lifts the darkest pixels
+ *   contrast_top  spread of the brightness in the top third (the sky and the distance)
+ *   sharp         variance of the Laplacian x 1000: how crisp the edges are
+ *   sat           mean colour saturation
+ *   bright        mean brightness
+ *   blue_red_top  blue / red in the top third: a blue sky against a grey-brown one
+ *
+ * Must stay the same as the training script (haze_features.py), value for value: the trees were trained on its numbers.
+ */
 public class HazeFeatures {
 
     public static final int PER_IMAGE = 6;

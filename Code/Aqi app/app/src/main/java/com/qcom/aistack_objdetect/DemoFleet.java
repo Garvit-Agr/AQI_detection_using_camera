@@ -19,6 +19,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -29,7 +30,19 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
-/** Runs the demo buses: replays their drives and sends every reading through the NPU. */
+/**
+ * The Project demo: a fleet of buses driving across Hyderabad at once, all run on this QIDK.
+ *
+ * Each bus is a drive made by demo/make_demo_fleet.py from the full TRAQID: real photos, real sensor values and the real
+ * speed read from the rear dashcam, laid out along Hyderabad's roads (TRAQID has no GPS). For every bus, like a real unit:
+ *   change watch   the 4 scene numbers of the photo on screen (ChangeWatcher): a sudden change asks for a reading
+ *   look rate      DynamicRate: floor (Nyquist, speed) .. ceiling (new photos, reading time), x headroom x need
+ *   reading        the model on the NPU (Transformer + ML, 4 TTA views) on the raw photo pair behind the video frame
+ *   map            the reading goes into one city map (AreaMap, the same filter as the server), which the buses share
+ * One NPU serves all buses, one reading at a time. Everything runs on drive time: the videos are a x5 time-lapse, so
+ * one second on screen is five seconds of driving, and the map's memory (time scale 335 s) fades within the demo.
+ * The demo plays once and stops at the end (no loop).
+ */
 public class DemoFleet {
 
     private static final String TAG = "DemoFleet";
@@ -85,6 +98,16 @@ public class DemoFleet {
         public AreaMap.Result result;
     }
 
+    /** One second of a bus's own QIDK: what its device reports (recorded on a QIDK, replayed per bus). */
+    public static class Telemetry {
+        public float npuC, cpuC, gpuC, npuFps, npuBusy, camFps;
+        // the look rate this second (DynamicRate): rate = floor + (ceiling - floor) x headroom x need, as y = m.v + c
+        public float lookPerS, floor, need, headroom, c, m;
+        public String why = "";
+        public String profile = "burst";
+        public boolean saver() { return profile.startsWith("power"); }
+    }
+
     /** A line for the demo's news feed. */
     public static class News {
         public double driveS;
@@ -131,6 +154,22 @@ public class DemoFleet {
         public volatile double mapNeed, areaConf;
         public volatile String mapWhy = "";
 
+        public final List<Telemetry> telemetry = new ArrayList<>();
+        int nextRead;
+        private final List<double[]> outbox = new ArrayList<>();       // readings not sent to the server yet
+        public final ArrayDeque<Reading> sent = new ArrayDeque<>();      // the last readings sent, for the screen
+
+        /** This bus's device at this drive second (null without telemetry). */
+        public Telemetry telemetryNow(double driveS) {
+            if (telemetry.isEmpty()) return null;
+            return telemetry.get((int) Math.max(0, Math.min(telemetry.size() - 1, driveS)));
+        }
+
+        /** The readings waiting for the server, emptied. */
+        public List<double[]> takeOutbox() {
+            synchronized (outbox) { List<double[]> out = new ArrayList<>(outbox); outbox.clear(); return out; }
+        }
+
         public Row row() { return rows.get(Math.min(photo, rows.size() - 1)); }
         public Bitmap thumb(int i) { synchronized (thumbs) { return thumbs.get(i); } }
         public File front(String image) { return new File(photos, "front/" + image + ".png"); }
@@ -165,6 +204,7 @@ public class DemoFleet {
     public volatile boolean finished, ready;
     public volatile String status = "Loading the fleet…";
     private Thread tickThread, npuThread;
+    public volatile FleetLink link;
     private ExecutorService loader;
     private final LinkedBlockingQueue<Bus> queue = new LinkedBlockingQueue<>();
     private QNNHelper helper;
@@ -262,6 +302,7 @@ public class DemoFleet {
 
     public void stop() {
         running = false;
+        if (link != null) link.stop();
         if (tickThread != null) tickThread.interrupt();
         if (npuThread != null) npuThread.interrupt();
         if (loader != null) loader.shutdownNow();
@@ -304,6 +345,7 @@ public class DemoFleet {
             b.dir = new File(root, String.format(Locale.US, "bus_%02d", b.id));
             readDrive(b, new File(b.dir, "drive.csv"));
             readRoute(b, new File(b.dir, "route.csv"));
+            readTelemetry(b, new File(b.dir, "telemetry.csv"));
             Row last = b.rows.get(b.rows.size() - 1);
             b.videoMs = last.videoMs + last.holdMs;
             totalMs = Math.max(totalMs, b.videoMs);
@@ -356,6 +398,53 @@ public class DemoFleet {
                 b.rows.add(r);
             }
         }
+    }
+
+    private static void readTelemetry(Bus b, File f) {
+        if (!f.exists()) return;
+        try (BufferedReader br = new BufferedReader(new FileReader(f))) {
+            List<String> h = Arrays.asList(br.readLine().split(","));
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] c = csvFields(line);
+                Telemetry t = new Telemetry();
+                t.npuC = Float.parseFloat(c[h.indexOf("npu_c")]);
+                t.cpuC = Float.parseFloat(c[h.indexOf("cpu_c")]);
+                t.gpuC = Float.parseFloat(c[h.indexOf("gpu_c")]);
+                t.profile = c[h.indexOf("profile")];
+                t.npuFps = Float.parseFloat(c[h.indexOf("npu_fps")]);
+                t.npuBusy = Float.parseFloat(c[h.indexOf("npu_busy")]);
+                t.camFps = Float.parseFloat(c[h.indexOf("cam_fps")]);
+                if (h.contains("look_per_s")) {
+                    t.lookPerS = Float.parseFloat(c[h.indexOf("look_per_s")]);
+                    t.floor = Float.parseFloat(c[h.indexOf("floor")]);
+                    t.need = Float.parseFloat(c[h.indexOf("need")]);
+                    t.headroom = Float.parseFloat(c[h.indexOf("headroom")]);
+                    t.c = Float.parseFloat(c[h.indexOf("c")]);
+                    t.m = Float.parseFloat(c[h.indexOf("m")]);
+                    t.why = c[h.indexOf("why")];
+                }
+                b.telemetry.add(t);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "telemetry " + f, e);
+        }
+    }
+
+    private static String[] csvFields(String line) {
+        List<String> fields = new ArrayList<>();
+        StringBuilder field = new StringBuilder();
+        boolean quoted = false;
+        for (int i = 0; i < line.length(); i++) {
+            char ch = line.charAt(i);
+            if (ch == '"') {
+                if (quoted && i + 1 < line.length() && line.charAt(i + 1) == '"') { field.append('"'); i++; }
+                else quoted = !quoted;
+            } else if (ch == ',' && !quoted) { fields.add(field.toString()); field.setLength(0); }
+            else field.append(ch);
+        }
+        fields.add(field.toString());
+        return fields.toArray(new String[0]);
     }
 
     private static void readRoute(Bus b, File f) throws Exception {
@@ -466,7 +555,7 @@ public class DemoFleet {
         double toSpot = metres(b.lat, b.lon, memoryLat, memoryLon);
         boolean atSpot = part != null && toSpot < 90 && sameCell(b.lat, b.lon, memoryLat, memoryLon);   // inside the spot's own area
         // ...and within 300 m of it (the reach of one reading) they take no other reading during the first minute
-        boolean quiet = part != null && toSpot < 300 && v < DemoScript.END_S * 1000;
+        boolean quiet = part != null && toSpot < 300 && v < DemoTimeline.END_S * 1000;
         if (atSpot && !finished) {
             double gapS = driveS - b.lastAskDriveS;
             double vs = v / 1000.0, surpriseAt = 1e9;
@@ -594,7 +683,7 @@ public class DemoFleet {
         int i = b.photo;
         Row r = b.rows.get(i);
         double lat = b.lat, lon = b.lon;
-        long t0 = SystemClock.uptimeMillis();
+        long t0 = SystemClock.uptimeMillis(), d0 = System.nanoTime();
         Bitmap fb = BitmapFactory.decodeFile(b.front(r.image).getAbsolutePath());
         Bitmap rb = BitmapFactory.decodeFile(b.rear(r.image).getAbsolutePath());
         if (fb == null || rb == null) return;
@@ -603,15 +692,23 @@ public class DemoFleet {
         Utils.bitmapToMat(rb, rear);
         fb.recycle(); rb.recycle();
         float[] logits;
+        QNNHelper.Timing timing = new QNNHelper.Timing();
+        long i0 = System.nanoTime();
         try {
-            logits = helper.inferAQIAuto(QNNHelper.MAIN, front, rear, DriveSources.weather(r.temp, r.hum, r.season, r.night));
+            logits = helper.inferAQITimed(QNNHelper.MAIN, front, rear, DriveSources.weather(r.temp, r.hum, r.season, r.night), timing);
         } finally {
             front.release(); rear.release();
         }
         if (logits == null || logits.length != 6) return;
-        long done = SystemClock.uptimeMillis();
         double[] p = softmax(logits);
-        double driveS = driveS();
+        QidkStats.FLEET.reading(i0 - d0, System.nanoTime() - i0, timing, p);
+        QidkStats.FLEET.saver("power_saver".equals(powerMode));
+        QidkStats.FLEET.mode("Transformer + ML  ·  NPU  ·  " + buses.size() + " buses");
+        record(b, p, driveS(), lat, lon, r, b.pendingReason, t0, SystemClock.uptimeMillis());
+    }
+
+    /** One reading of a bus from the NPU: into the map, the bus's memory, the feed. */
+    private void record(Bus b, double[] p, double driveS, double lat, double lon, Row r, String reason, long t0, long done) {
         double[] v = AreaMap.valueOf(p);
         // the surprise check at the memory spot, for the screen: how far this reading is from what the map expected,
         // in units of their combined uncertainty (AreaMap holds it back beyond SURPRISE_SD)
@@ -633,7 +730,7 @@ public class DemoFleet {
         rd.conf = max(p);
         rd.truth = r.truth;
         rd.truthAqi = r.aqi;
-        rd.reason = b.pendingReason;
+        rd.reason = reason;
         rd.place = r.place;
         rd.result = res;
         if (c != null && c.known) { rd.mapAqi = c.aqi(); rd.mapSd = c.sdAt(driveS); }
@@ -650,16 +747,22 @@ public class DemoFleet {
                     b.name, AqiSmoother.NAMES[rd.cat], AqiSmoother.NAMES[rd.after], AqiSmoother.NAMES[rd.after]), 0xFFAF52DE);
         } else if (wasHeld >= 0 && rd.heldJump < 0 && rd.after == rd.cat && Math.abs(rd.cat - wasHeld) < 2) {
             news(driveS, b.id, String.format(Locale.US, "%s's next reading agreed: it now shows %s", b.name, AqiSmoother.NAMES[rd.after]), 0xFFAF52DE);
+        } else if (wasHeld >= 0 && rd.heldJump < 0) {
+            news(driveS, b.id, String.format(Locale.US, "%s's next reading said %s again: the %s was a one-off (glare), never shown",
+                    b.name, AqiSmoother.NAMES[rd.after], AqiSmoother.NAMES[wasHeld]), 0xFFAF52DE);
         }
         b.lastProbs = p;
         b.last = rd;
         b.readings.add(rd);
+        // the last number is when it was taken, so the server can stamp it with its own time, not the time it arrived
+        synchronized (b.outbox) { b.outbox.add(new double[]{v[0], v[1], lat, lon, rd.conf, SystemClock.elapsedRealtime()}); }
+        synchronized (b.sent) { b.sent.addFirst(rd); while (b.sent.size() > 6) b.sent.removeLast(); }
         b.watcher.addReading((long) (driveS * 1000), rd.reason, 0);
         if (rd.reason != null && !rd.reason.startsWith("at ")) { b.triggered++; triggeredTotal++; b.lastTrigger = rd.reason; }
         double took = (done - b.askedAtMs) / 1000.0 * lapse;           // asked to answered, in drive time
         b.readingDriveS = 0.8 * b.readingDriveS + 0.2 * Math.max(0.05, took);
-        readingsTotal++;
         msPerReading = msPerReading == 0 ? done - t0 : 0.9 * msPerReading + 0.1 * (done - t0);
+        readingsTotal++;
         synchronized (doneTimes) {
             doneTimes.addLast(done);
             while (!doneTimes.isEmpty() && done - doneTimes.peekFirst() > 5000) doneTimes.removeFirst();

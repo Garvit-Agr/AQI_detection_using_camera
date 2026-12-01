@@ -9,7 +9,13 @@ import android.view.View;
 
 import java.util.List;
 
-/** Per-second graphs of a benchmark run (temperature, busy %, throughput). */
+/**
+ * Graphs of one benchmark run, one point per second from start to end (same style as Drive mode):
+ *   Temperature   NPU, CPU and GPU in one panel, labelled to 0.1 °C (with Auto power mode: background = the mode)
+ *   Busy          % of each second each processor the mode uses was working (NPU, GPU, CPU), on one graph
+ *   Throughput    samples finished per second
+ *   Accuracy      running accuracy over all samples so far
+ */
 public class BenchmarkGraph extends View {
 
     /** One second of the run. */

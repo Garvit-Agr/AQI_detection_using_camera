@@ -14,7 +14,11 @@ import android.view.View;
 
 import java.util.Locale;
 
-/** One bus tile on the demo page: video, place, speed and last reading. */
+/**
+ * One bus of the demo, as a small live box: its drive playing (the same motion as the drive video: the front view
+ * flows into the road, then blends into the next photo), with where it is, its speed and its last reading.
+ * Drawn from the photos themselves, so 13 boxes need no video decoders; the bus page plays the real videos.
+ */
 public class BusTileView extends View {
 
     private static final double BASE = 1.10;

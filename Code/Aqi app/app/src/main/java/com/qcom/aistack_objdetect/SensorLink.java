@@ -11,7 +11,33 @@ import android.hardware.usb.UsbInterface;
 import android.hardware.usb.UsbManager;
 import android.util.Log;
 
-/** USB serial link to the ESP32 sensor node (CP210x, CH340, CDC) at 115200 baud. */
+/**
+ * The sensor node in the car: an ESP32 with the sensors (temperature, humidity, and PM2.5 / PM10 if fitted), plugged
+ * into the QIDK's USB port. Once a second the ESP32 prints one text line at 115200 baud:
+ *
+ *     AQ,<temperature °C>,<humidity %>,<PM2.5 µg/m3>,<PM10 µg/m3>        e.g.  AQ,28.52,41.3,36.0,71.5
+ *
+ * PM values may be left empty when no PM sensor is fitted (AQ,28.52,41.3,,). Firmware: esp32_aq_node/esp32_aq_node.ino.
+ *
+ * The lab's Air Node (aq_node_calibrated.ino: SDS011, AHT10, NDIR CO2, DS3231 clock, SD card) is read as it is, with
+ * no change to its firmware: once a minute it prints, also at 115200 baud,
+ *
+ *     [DATA] 2026-11-16 18:31:00 | T 27.50 | RH 48.20 | PM2.5 40.1 -> 48.1 | PM10 62.0 -> 52.7 | CO2 512 -> 453  (raw -> cal)
+ *
+ * The calibrated values (after "->") are used; "NA" means that sensor gave no value this time.
+ *
+ * The node as lent to us (16 Nov 2026) runs other firmware: every 15 s it prints a block,
+ *
+ *     Time   : 16-11-2026 23:11:21
+ *     Temp   : 29.15 C   Humidity: 41.79 %
+ *     PM2.5  : 35.4 ug/m3   PM10: 62.1 ug/m3
+ *     CO2    : 717 ppm
+ *
+ * read line by line (BlockParser): the reading is complete at the CO2 line (or at the next block's Time line).
+ *
+ * The usual USB-serial chips on ESP32 boards are handled directly, with no extra library: CP210x (Silicon Labs),
+ * CH340 (WCH) and USB CDC (ESP32-S2/S3/C3 native USB, CH9102). Android asks once for permission to use the device.
+ */
 public class SensorLink {
 
     private static final String TAG = "SensorLink";
@@ -106,7 +132,7 @@ public class SensorLink {
     private volatile Reading latest;
     private volatile String status = "ESP32 not connected";
     private volatile long lines;
-    private volatile boolean fake;
+    private volatile boolean testValues;
     private Thread thread;
 
     public void start(Context ctx) {
@@ -130,9 +156,9 @@ public class SensorLink {
     public String status() { return status; }
     public long lines() { return lines; }
 
-    /** For testing without the hardware: makes up a plausible reading every second. */
-    public void setFake(boolean on) { fake = on; }
-    public boolean isFake() { return fake; }
+    /** Bench test without the hardware: a steady test reading every second. */
+    public void setTestValues(boolean on) { testValues = on; }
+    public boolean isTestValues() { return testValues; }
 
     private final BlockParser block = new BlockParser();
 
@@ -186,7 +212,7 @@ public class SensorLink {
         String asked = "";
         while (!Thread.currentThread().isInterrupted()) {
             try {
-                if (fake) {
+                if (testValues) {
                     double t = System.currentTimeMillis() / 1000.0;
                     accept(String.format(java.util.Locale.US, "AQ,%.2f,%.1f,%.1f,%.1f", 28.5 + Math.sin(t / 30), 45 + 3 * Math.sin(t / 50),
                             55 + 20 * Math.sin(t / 20), 105 + 35 * Math.sin(t / 20)));

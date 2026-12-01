@@ -1,11 +1,22 @@
-"""From a recorded dashcam drive to the AQI map.
+"""A drive recorded with the car's dashcam, from the SD card to the map.
 
-    python3 drive_tool.py prepare <dashcam folder> --gps <files> [--sensor <log>] [--offset S]
-    python3 drive_tool.py map <readings.csv> [--out DIR] [--server http://localhost:8765]
+The QIDK takes one camera, so a drive is recorded on the dashcam (front + rear), with a GPS app on a phone and the
+sensor node logging temperature, humidity and PM. Then:
 
-prepare writes plan.csv (time, position, speed, weather, PM and true class for every moment to read); the QIDK's
-Recorded drive page turns it into readings.csv; map draws the route, the 100 m cells and the sampling-rule comparison.
---offset is the number of seconds to add to the dashcam clock to get the real time.
+    1. prepare   python3 drive_tool.py prepare <dashcam folder> --gps <gps file(s)> [--sensor <log>] [--offset S]
+                 Writes plan.csv into the dashcam folder: every moment to read (default once a second of video), with
+                 its true time, position and speed (GPS), and the weather and PM at that moment (sensor node).
+    2. QIDK      push the folder and process it on the "Recorded drive" page (the model on the NPU, front + rear from
+                 memory); it writes readings.csv next to plan.csv. Pull it back.
+    3. map       python3 drive_tool.py map <readings.csv> [--out DIR] [--server http://localhost:8765]
+                 Draws the drive coloured by AQI class on the street map, builds the 100 m map, compares the sampling
+                 rules on the same drive, and can send the readings to the city server (shown on the website).
+
+Times: the dashcam names its clips by its own clock (e.g. 20261116_183000_F.MP4, local time). --offset is how many
+seconds to add to the dashcam's clock to get the true time; film a phone's clock with the dashcam before driving and
+read it off. GPS files (GPX, KML, NMEA, or CSV with time / latitude / longitude columns) carry true time.
+Sensor log: CSV with a time column and temperature / humidity (and PM2.5 / PM10) columns, or the ESP32's
+"AQ,temp,hum,pm25,pm10" lines with a time in front.
 """
 import argparse
 import bisect
@@ -606,7 +617,7 @@ def upload(server, bus, rows):
     batch = [dict(t=r['t'], lat=r['lat'], lon=r['lon'], aqi=round(r['value'], 1), sd=round(r['sd'], 1),
                   speed=None if math.isnan(r['speed']) else round(r['speed'], 1)) for r in rows if r['lat'] is not None]
     for k in range(0, len(batch), 200):
-        body = json.dumps(dict(bus=bus, sim=False, kind='camera', readings=batch[k:k + 200])).encode()
+        body = json.dumps(dict(bus=bus, test=False, kind='camera', readings=batch[k:k + 200])).encode()
         req = urllib.request.Request(server.rstrip('/') + '/api/readings', data=body, headers={'Content-Type': 'application/json'})
         urllib.request.urlopen(req, timeout=10).read()
         sent += len(batch[k:k + 200])

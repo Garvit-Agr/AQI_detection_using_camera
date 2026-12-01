@@ -6,7 +6,21 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-/** Per-100 m cell AQI estimate with uncertainty (same filter as the server's cellmap.py). */
+/**
+ * The AQI map on the unit: one estimate per area (a 100 m cell) with its uncertainty, updated reading by reading.
+ * The same method as the central server (08_City_AQI_Server/cellmap.py), value for value, so the unit works alone
+ * when it has no network and agrees with the server when it has.
+ *
+ * Each cell holds, for the logarithm of the AQI: m (the estimate), P (how unsure, a variance) and q (how fast this
+ * cell goes stale, learned per cell). A reading z with its own variance R:
+ *   1. P is first grown for the time since the cell's last update (varAt)
+ *   2. the estimate moves towards the reading by K = P / (P + R)
+ *   3. q is corrected from how far the reading landed from what was expected
+ * A surprise (more than 3 standard deviations off) is held back until a second reading, in this cell or one nearby,
+ * says the same: then it is a real sudden change and the cell jumps to it. A reading is also applied to the cells
+ * around it with extra variance RANGE * (1 - exp(-distance / LENGTH)).
+ * Starting values are from the TRAQID drives (time scale 335 s, distance scale 1485 m, range 0.139).
+ */
 public class AreaMap {
 
     public static final double REF_LAT = 17.385, REF_LON = 78.4867, M_PER_DEG = 111_320.0;

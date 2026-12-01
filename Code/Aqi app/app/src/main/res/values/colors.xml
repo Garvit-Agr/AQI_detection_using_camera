@@ -1,32 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- iOS system colours (light mode), so the app looks like an iPhone app -->
+<!-- One ride-app palette, shared with UiKit: black and white, colour only where it means something.
+     (Names kept from the earlier iOS palette so every layout keeps working.) -->
 <resources>
-    <color name="ios_blue">#007AFF</color>
-    <color name="ios_green">#34C759</color>
-    <color name="ios_red">#FF3B30</color>
-    <color name="ios_orange">#FF9500</color>
+    <color name="ios_blue">#276EF1</color>
+    <color name="ios_green">#05944F</color>
+    <color name="ios_red">#E11900</color>
+    <color name="ios_orange">#C86E00</color>
     <color name="ios_yellow">#FFCC00</color>
     <color name="ios_teal">#30B0C7</color>
     <color name="ios_indigo">#5856D6</color>
     <color name="ios_purple">#AF52DE</color>
-    <color name="ios_gray">#8E8E93</color>
-    <color name="ios_blue_tint">#E5F1FF</color>     <!-- "tinted" button background -->
-    <color name="ios_fill">#EEEEF0</color>          <!-- segmented control track, image tiles -->
+    <color name="ios_gray">#6B6B6B</color>
+    <color name="ios_blue_tint">#EEEEEE</color>     <!-- "tinted" button background -->
+    <color name="ios_fill">#EEEEEE</color>          <!-- segmented control track, image tiles -->
     <color name="ios_switch_off">#E9E9EB</color>
-    <color name="separator">#D9D9DE</color>
-    <color name="section_header">#6D6D72</color>
+    <color name="separator">#E8E8E8</color>
+    <color name="section_header">#6B6B6B</color>
 
     <!-- Names used across the app -->
-    <color name="colorPrimary">@color/ios_blue</color>
+    <color name="colorPrimary">#0E0E0E</color>
     <color name="colorPrimaryDark">@color/page_bg</color>
-    <color name="colorAccent">@color/ios_blue</color>
-    <color name="page_bg">#F2F2F7</color>           <!-- systemGroupedBackground -->
+    <color name="colorAccent">#0E0E0E</color>
+    <color name="page_bg">#F6F6F6</color>           <!-- systemGroupedBackground -->
     <color name="card_bg">#FFFFFF</color>
     <color name="card_stroke">@color/separator</color>
     <color name="tile_bg">@color/ios_fill</color>
-    <color name="text_main">#000000</color>
+    <color name="text_main">#0E0E0E</color>
     <color name="text_muted">@color/ios_gray</color>
-    <color name="ok_green">#248A3D</color>
+    <color name="ok_green">#05944F</color>
     <color name="bad_red">@color/ios_red</color>
 
     <!-- AQI categories, in the style of the iPhone Weather app -->

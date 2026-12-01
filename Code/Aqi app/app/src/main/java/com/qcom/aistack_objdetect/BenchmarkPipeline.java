@@ -14,7 +14,26 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** Benchmark as a 3-stage pipeline: loader threads, NPU, CPU post-processing. */
+/**
+ * The accuracy benchmark as an ASSEMBLY LINE with three stations:
+ *
+ *   [ 1. LOAD  (4-6 CPU threads) ] --> [ 2. INFER (NPU thread, + GPU thread) ] --> [ 3. SCORE (1 thread) ]
+ *     read 2 PNGs, prep input            neural network + tree decision              compare with the truth
+ *
+ * Why it is faster: loading two PNGs on the CPU takes longer than running the model, so in a single loop the
+ * NPU waits. Here the loaders prepare the next samples while the model runs, and the scorer counts in parallel.
+ *
+ * Two extra ideas:
+ *  - NPU + GPU together: a second copy of the model runs on the GPU. Both take the next sample from the SAME
+ *    queue, so whichever processor is free takes it and the faster NPU automatically does most of the work.
+ *  - Automatic loader count: we start with 4 loader threads. If the queue keeps running empty (loading is the
+ *    bottleneck) another loader is added, up to 6. If the queue stays full, the processors are the limit and
+ *    more loaders would only add heat. The NPU/GPU threads run at a higher priority than the loaders so they are
+ *    never kept waiting by them.
+ *
+ * Each processor has exactly one thread: a processor is a single unit, so more threads on it would not help.
+ * The accuracy is identical in every mode; only the time changes.
+ */
 public class BenchmarkPipeline {
 
     public static final String[] CATEGORIES = {"Good", "Satisfactory", "Moderate", "Poor", "Very Poor", "Severe"};
@@ -29,6 +48,7 @@ public class BenchmarkPipeline {
         Mat front, rear;
         float[] weather;
         int actualIdx;
+        long decodeNs;
     }
 
     /** What station 2 hands to station 3. */
@@ -55,6 +75,10 @@ public class BenchmarkPipeline {
 
     public interface Progress { void onProgress(int evaluated, int correct); }
 
+    /** Where each reading's time goes, for the QIDK panel (null: not collected). */
+    public volatile QidkStats qidk;
+    /** Air Node class (row) vs predicted class (column) so far, read live by the page. */
+    public final int[][] liveConfusion = new int[6][6];
     /** NPU (main processor) compute time so far, read live by the graph sampler. */
     public final java.util.concurrent.atomic.AtomicLong liveMainNs = new java.util.concurrent.atomic.AtomicLong();
     /** Samples scored and correct so far, updated on every sample (the progress callback only runs every 20). */
@@ -217,6 +241,7 @@ public class BenchmarkPipeline {
         String[] parts = row.split(",");
         if (parts.length < 10) return null;
         String id = parts[1].trim();
+        long started = System.nanoTime();
         File f = new File(frontDir + id + ".png"), r = new File(rearDir + id + ".png");
         if (!f.exists() || !r.exists()) return null;
 
@@ -234,6 +259,7 @@ public class BenchmarkPipeline {
         s.rear = new Mat();
         Utils.bitmapToMat(rb, s.rear);
         rb.recycle();
+        s.decodeNs = System.nanoTime() - started;
 
         float temp = 25f, hum = 60f;
         try { temp = Float.parseFloat(parts[4].trim()); } catch (Exception ignored) { }
@@ -250,8 +276,12 @@ public class BenchmarkPipeline {
     /** Station 2: run the model on one processor (MAIN = the chosen one, SECOND = the GPU copy). */
     private Result infer(Sample s, int slot, long[] ns) {
         long t0 = System.nanoTime();
-        float[] logits = helper.inferAQIAuto(slot, s.front, s.rear, s.weather);
+        QidkStats q = qidk;
+        QNNHelper.Timing timing = q != null ? new QNNHelper.Timing() : null;
+        float[] logits = q != null ? helper.inferAQITimed(slot, s.front, s.rear, s.weather, timing)
+                : helper.inferAQIAuto(slot, s.front, s.rear, s.weather);
         long took = System.nanoTime() - t0;
+        if (q != null && logits != null && logits.length == 6) q.reading(s.decodeNs, took, timing, DemoFleet.softmax(logits));
         ns[0] += took;                                                // each worker has its own counter
         if (slot == QNNHelper.MAIN) liveMainNs.addAndGet(took);
         s.front.release();
@@ -267,6 +297,7 @@ public class BenchmarkPipeline {
         boolean match = r.predIdx == r.actualIdx;
         if (match) stats.correct++;
         if (r.actualIdx >= 0) {
+            liveConfusion[r.actualIdx][r.predIdx]++;
             stats.classTotal[r.actualIdx]++;
             if (match) stats.classCorrect[r.actualIdx]++;
         }

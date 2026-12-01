@@ -32,7 +32,25 @@ import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Locale;
 
-/** Live pipeline page: each stage of a reading on its own card. */
+/**
+ * Live pipeline: the camera feed going through every stage, each shown live on its own card.
+ * (Stage 3, Change watch: see ChangeWatcher / ChangeGraph. A sudden change in the scene triggers an extra reading.)
+ *
+ *   1 Camera          the feed (tap the picture to turn it level)
+ *   2 Last 5 frames   the frame store: every new frame goes in, the oldest is discarded
+ *   3 Frame picking   for each look, the sharpest of the 5 frames that is not blinded by glare
+ *   4 NPU             when the next reading is due (Nyquist rule, vehicle speed), looks per reading, time, power mode
+ *   5 Sensors         temperature and humidity from the ESP32 on USB (or the internet), PM if fitted
+ *   6 Air quality     the reading, how sure it is, the sensor's answer and the last readings
+ *   8 Area map        every reading placed by GPS; one estimate per 100 m area; sent to the central server (MapSync)
+ *   9 Look rate       how often to look: floor + (ceiling - floor) x headroom x need (DynamicRate)
+ *  10 Dataset         save a frame and a row of readings every second
+ *
+ * The same pipeline code as Drive mode's live camera (DriveSources.Camera + DriveEngine); only the screen differs.
+ * adb: am start -n com.qcom.aistack_objdetect/.LivePipelineActivity [--ez test_sensor true] [--ez record true]
+ *      [--es source test|camera|usb|clips]   (test = the recorded drive videos; usb = a dashcam in PC-camera mode on
+ *      the USB port; clips = a dashcam as a USB drive, its newest clips; camera = the QIDK's camera. Remembered.)
+ */
 public class LivePipelineActivity extends AppCompatActivity {
 
     private static final int REQ_PERMS = 11, REQ_FOLDER = 12;
@@ -159,10 +177,15 @@ public class LivePipelineActivity extends AppCompatActivity {
         applyIntent(intent);
     }
 
-    /** adb extras: fake_sensor, record, server, test_gps, test_route (see README). */
+    /**
+     * adb: --ez test_sensor true (test sensor values without an ESP32), --ez record true|false,
+     *      --es server http://192.168.1.5:8765 (the map server; remembered),
+     *      --es test_gps "17.4455,78.3489" (a fixed test position), --ez test_route true (a test route from IIIT
+     *      to Jubilee Hills and back at 30 km/h). Readings placed with a test position are marked as tests.
+     */
     private void applyIntent(android.content.Intent i) {
         if (i == null || cam == null) return;
-        if (i.hasExtra("fake_sensor")) cam.sensorLink.setFake(i.getBooleanExtra("fake_sensor", false));
+        if (i.hasExtra("test_sensor")) cam.sensorLink.setTestValues(i.getBooleanExtra("test_sensor", false));
         if (i.hasExtra("record")) setSaving(i.getBooleanExtra("record", false));
         if (i.hasExtra("server") && sync != null) {
             sync.setServer(i.getStringExtra("server"));
@@ -188,7 +211,7 @@ public class LivePipelineActivity extends AppCompatActivity {
         routeThread = null;
     }
 
-    /** A made-up drive: IIIT, Gachibowli, Hitec City, Madhapur, Jubilee Hills and back, at 30 km/h. */
+    /** A test route: IIIT, Gachibowli, Hitec City, Madhapur, Jubilee Hills and back, at 30 km/h. */
     private void startTestRoute() {
         final double[][] stops = {{17.4455, 78.3489}, {17.4401, 78.3489}, {17.4504, 78.3810}, {17.4483, 78.3915}, {17.4326, 78.4071}};
         routeThread = new Thread(() -> {
@@ -343,7 +366,7 @@ public class LivePipelineActivity extends AppCompatActivity {
         SensorLink.Reading r = cam.sensorLink.fresh();
         DriveSources.Camera.Weather w = cam.weatherNow();
         if (r != null) {
-            sensorTitle.setText(cam.sensorLink.isFake() ? "Test values (no ESP32)" : "ESP32 on USB");
+            sensorTitle.setText(cam.sensorLink.isTestValues() ? "Test values (no ESP32)" : "ESP32 on USB");
             sensorLine.setText(String.format(Locale.US, "%.1f °C  ·  %.0f %% humidity", r.tempC, r.humPct)
                     + (r.hasPm() ? String.format(Locale.US, "\nPM2.5 %.0f  ·  PM10 %.0f µg/m³  ·  %s", r.pm25, r.pm10, AqiSmoother.NAMES[AreaMap.category(r.aqi())]) : "\nno PM sensor"));
         } else {
@@ -495,7 +518,7 @@ public class LivePipelineActivity extends AppCompatActivity {
         double[] v = AreaMap.valueOf(s.rawProbs);
         double t = s.lastEvalAtMs / 1000.0;
         AreaMap.Result r = areaMap.add(t, fix[0], fix[1], v[0], v[1]);
-        if (sync != null) { sync.setSim(sensors.isTestFix()); sync.add(t, fix[0], fix[1], v[0], v[1], fix[2]); }
+        if (sync != null) { sync.setTest(sensors.isTestFix()); sync.add(t, fix[0], fix[1], v[0], v[1], fix[2]); }
         lastAreaNote = String.format(Locale.US, "Last reading: %s, %.0f%% sure", AqiSmoother.NAMES[DemoFleet.argmax(s.rawProbs)], 100 * DemoFleet.max(s.rawProbs))
                 + (r == AreaMap.Result.HELD ? "  ·  a surprise for this area: held until a second reading agrees"
                 : r == AreaMap.Result.EVENT ? "  ·  a second reading agreed: sudden change, the area jumped to it" : "");
@@ -523,7 +546,7 @@ public class LivePipelineActivity extends AppCompatActivity {
             track.addLast(xy);
             while (track.size() > 300) track.removeFirst();
         }
-        if (sync != null) { sync.setPlace(fix[0], fix[1]); sync.setSim(sensors.isTestFix()); }
+        if (sync != null) { sync.setPlace(fix[0], fix[1]); sync.setTest(sensors.isTestFix()); }
         List<MapSync.ServerCell> remote = sync == null ? new java.util.ArrayList<>() : sync.cells();
         List<AreaMapView.Box> boxes = new java.util.ArrayList<>();
         boolean fromServer = !remote.isEmpty();
@@ -565,7 +588,7 @@ public class LivePipelineActivity extends AppCompatActivity {
             areaLine.setText("The next reading will start this area's estimate.");
         }
         placeLine.setText(String.format(Locale.US, "%.5f, %.5f  ·  %s  ·  %,d areas read by this unit", fix[0], fix[1],
-                sensors.isTestFix() ? "test position, not real GPS (readings are sent as simulated)" : "GPS", areaMap.cellsRead()));
+                sensors.isTestFix() ? "test position (readings marked as tests)" : "GPS", areaMap.cellsRead()));
     }
 
     private static String span(double s) {

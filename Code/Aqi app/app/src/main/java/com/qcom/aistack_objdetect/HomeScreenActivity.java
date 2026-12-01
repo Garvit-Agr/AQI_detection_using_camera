@@ -1,5 +1,7 @@
 //============================================================================
 // Copyright (c) 2024 Qualcomm Innovation Center, Inc. All rights reserved.
+// SPDX-License-Identifier: BSD-3-Clause-Clear
+//============================================================================
 
 package com.qcom.aistack_objdetect;
 
@@ -59,7 +61,7 @@ public class HomeScreenActivity extends AppCompatActivity {
     /** Set by LiveActivity: it loaded its own model on the NPU, so ours must be reloaded before the next run. */
     public static volatile boolean npuModelChangedElsewhere = false;
     public static String dlc_name;
-
+    
     private QNNHelper qnnHelper = null;
     private String currentLoadedBackend = null;
     private String currentLoadedModel = null;
@@ -67,7 +69,7 @@ public class HomeScreenActivity extends AppCompatActivity {
     // and how many test samples it uses (0 = all).
     private int profileLevel = 0, benchLimit = 0;
     private String currentLoadedPerf = null;
-
+    
     private static final int PICK_IMAGE_FRONT = 1;
     private static final int PICK_IMAGE_REAR = 2;
 
@@ -75,7 +77,7 @@ public class HomeScreenActivity extends AppCompatActivity {
     ChoiceGroup backendChoice;   // NPU | GPU | CPU
     ChoiceGroup powerChoice;     // Auto | Burst | Power saver
     ChoiceGroup taskChoice;      // Run model | Random image | Benchmark
-
+    
     View btnSelectFront;   // the Front image tile
     View btnSelectRear;    // the Rear image tile
     Button btnRunModel;
@@ -85,17 +87,17 @@ public class HomeScreenActivity extends AppCompatActivity {
     Spinner pipelineSpinner;     // NPU | GPU | CPU (one at a time) | NPU + CPU | NPU + GPU + CPU
     ResultView resultView;
     String expectedCategory = null;
-
+    
     ImageView ivFront;
     ImageView ivRear;
     TextView tvResult;
     ScrollView scrollView;
-
+    
     EditText etTemp;
     EditText etHum;
     ChoiceGroup spinnerDay;      // Day / Night buttons
     ChoiceGroup spinnerSeason;   // Summer / Winter / Monsoon buttons
-
+    
     Bitmap frontBitmap;
     Bitmap rearBitmap;
 
@@ -111,7 +113,7 @@ public class HomeScreenActivity extends AppCompatActivity {
                 new int[]{R.id.rb_auto, R.id.rb_burst, R.id.rb_saver},
                 new String[]{"Auto", "Burst", "Power saver"});
 
-
+        
         btnSelectFront = findViewById(R.id.tile_front);
         btnSelectRear = findViewById(R.id.tile_rear);
         btnRunModel = findViewById(R.id.btn_run_model);
@@ -125,12 +127,12 @@ public class HomeScreenActivity extends AppCompatActivity {
         btnClearData = findViewById(R.id.btn_clear_data);
         btnBenchmarkAccuracy = findViewById(R.id.btn_benchmark_accuracy);
         pipelineSpinner = findViewById(R.id.pipeline_spinner);
-
+        
         ivFront = findViewById(R.id.iv_front);
         ivRear = findViewById(R.id.iv_rear);
         tvResult = findViewById(R.id.tv_result);
         scrollView = findViewById(R.id.scroll_view);
-
+        
         etTemp = findViewById(R.id.et_temp);
         etHum = findViewById(R.id.et_hum);
         spinnerDay = new ChoiceGroup((RadioGroup) findViewById(R.id.tg_day),
@@ -146,16 +148,17 @@ public class HomeScreenActivity extends AppCompatActivity {
         });
 
         setupSpinner();
+        if (getIntent() != null && getIntent().getBooleanExtra("bench_only", false)) benchmarkOnly();
         startBenchFromIntent(getIntent());
 
 
-
+        
         btnSelectFront.setOnClickListener(v -> {
             Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
             startActivityForResult(intent, PICK_IMAGE_FRONT);
         });
 
-
+        
         btnTestRandom.setOnClickListener(v -> {
             hideKeyboard();
             resultView.clear();
@@ -167,7 +170,7 @@ public class HomeScreenActivity extends AppCompatActivity {
                         runOnUiThread(() -> tvResult.setText("CSV not found at " + csvFile.getAbsolutePath()));
                         return;
                     }
-
+                    
                     List<String> lines = new ArrayList<>();
                     try (BufferedReader br = new BufferedReader(new FileReader(csvFile))) {
                         String line;
@@ -177,38 +180,38 @@ public class HomeScreenActivity extends AppCompatActivity {
                             lines.add(line);
                         }
                     }
-
+                    
                     if (lines.isEmpty()) {
                         runOnUiThread(() -> tvResult.setText("CSV is empty!"));
                         return;
                     }
-
+                    
                     String randomLine = lines.get(new Random().nextInt(lines.size()));
                     String[] parts = randomLine.split(",");
                     // created_at(0),Image(1),PM2.5(2),PM10(3),Temperature(4),Humidity(5),aqi(6),Season(7),Day_or_Night(8),aqi_cat(9)
-
+                    
                     String imageId = parts[1];
                     String temp = parts[4];
                     String hum = parts[5];
                     String seasonStr = parts[7];
                     String donStr = parts[8];
                     String aqiCat = parts[9];
-
+                    
                     float seasonVal = 2.0f; // Monsoon
                     if (seasonStr.equalsIgnoreCase("Summer")) seasonVal = 0.0f;
                     else if (seasonStr.equalsIgnoreCase("Winter")) seasonVal = 1.0f;
-
+                    
                     float donVal = donStr.equalsIgnoreCase("Night") ? 1.0f : 0.0f;
-
+                    
                     String frontPath = getFilesDir().getAbsolutePath() + "/New_front/" + imageId + ".png";
                     String rearPath = getFilesDir().getAbsolutePath() + "/New_rear/" + imageId + ".png";
-
+                    
                     Bitmap fBitmap = BitmapFactory.decodeFile(frontPath);
                     Bitmap rBitmap = BitmapFactory.decodeFile(rearPath);
-
+                    
                     float finalSeasonVal = seasonVal;
                     float finalDonVal = donVal;
-
+                    
                     runOnUiThread(() -> {
                         if (fBitmap != null && rBitmap != null) {
                             frontBitmap = fBitmap;
@@ -222,7 +225,7 @@ public class HomeScreenActivity extends AppCompatActivity {
                             if (finalSeasonVal == 0.0f) seasonIdx = 0; // Summer
                             else if (finalSeasonVal == 1.0f) seasonIdx = 1; // Winter
                             spinnerSeason.setSelection(seasonIdx);
-
+                            
                             // Day: 0=Day, 1=Night
                             int dayIdx = (finalDonVal == 1.0f) ? 1 : 0;
                             spinnerDay.setSelection(dayIdx);
@@ -233,7 +236,7 @@ public class HomeScreenActivity extends AppCompatActivity {
                             tvResult.setText("Failed to load images for ID: " + imageId);
                         }
                     });
-
+                    
                 } catch (Exception e) {
                     e.printStackTrace();
                     runOnUiThread(() -> tvResult.setText("Error loading random data: " + e.getMessage()));
@@ -245,19 +248,19 @@ public class HomeScreenActivity extends AppCompatActivity {
             Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
             startActivityForResult(intent, PICK_IMAGE_REAR);
         });
-
+        
         btnClearData.setOnClickListener(v -> {
             frontBitmap = null;
             rearBitmap = null;
             ivFront.setImageBitmap(null);
             ivRear.setImageBitmap(null);
-
+            
             etTemp.setText("");
             etHum.setText("");
-
+            
             spinnerSeason.setSelection(2); // Monsoon
             spinnerDay.setSelection(0);
-
+            
             expectedCategory = null;
             tvResult.setText("Choose images and run the model.");
             resultView.clear();
@@ -493,7 +496,7 @@ public class HomeScreenActivity extends AppCompatActivity {
                 }
             }).start();
         });
-
+        
         btnRunModel.setOnClickListener(v -> {
             hideKeyboard();
             resultView.clear();
@@ -501,21 +504,21 @@ public class HomeScreenActivity extends AppCompatActivity {
                 tvResult.setText("Please select at least one image (Front or Rear).");
                 return;
             }
-
+            
             if (frontBitmap == null) {
                 // Duplicate the rear image into the front image slot
                 frontBitmap = rearBitmap.copy(rearBitmap.getConfig(), true);
                 ivFront.setImageBitmap(frontBitmap);
             }
-
+            
             if (rearBitmap == null) {
                 // Duplicate the front image into the rear image slot
                 rearBitmap = frontBitmap.copy(frontBitmap.getConfig(), true);
                 ivRear.setImageBitmap(rearBitmap);
             }
-
+            
             tvResult.setText("Loading AQI Model...");
-
+            
             new Thread(() -> {
                 try {
                     String backend = ((runtime_var == 'D') ? "libQnnHtp.so" : (runtime_var == 'G') ? "libQnnGpu.so" : "libQnnCpu.so");
@@ -530,7 +533,7 @@ public class HomeScreenActivity extends AppCompatActivity {
                         runOnUiThread(() -> tvResult.setText("Loading AQI Model into Memory (" + targetLabel + ")..."));
                         String perfProfile = selectedPerfProfile();
                         boolean isLoaded = qnnHelper.loadingMODELS(backend, dlc_name, perfProfile);
-
+                        
                         if (!isLoaded) {
                             runOnUiThread(() -> tvResult.setText(loadErrorText()));
                             qnnHelper = null;
@@ -540,22 +543,22 @@ public class HomeScreenActivity extends AppCompatActivity {
                         currentLoadedModel = dlc_name;
                         currentLoadedPerf = perfProfile;
                     }
-
+                    
                     runOnUiThread(() -> tvResult.setText("Preprocessing Images..."));
                     Mat frontMat = new Mat();
                     Utils.bitmapToMat(frontBitmap, frontMat);
-
+                    
                     Mat rearMat = new Mat();
                     Utils.bitmapToMat(rearBitmap, rearMat);
-
+                    
                     float temp = 25.0f;
                     float hum = 60.0f;
                     float season = 0.0f;
                     float day = 0.0f;
-
+                    
                     try { if (!etTemp.getText().toString().isEmpty()) temp = Float.parseFloat(etTemp.getText().toString()); } catch (Exception e) {}
                     try { if (!etHum.getText().toString().isEmpty()) hum = Float.parseFloat(etHum.getText().toString()); } catch (Exception e) {}
-
+                    
                     if (temp < -94.0f || temp > 53.0f) {
                         runOnUiThread(() -> tvResult.setText("Temperature value is out of range! Allowed: -94 to 53 °C"));
                         return;
@@ -574,21 +577,21 @@ public class HomeScreenActivity extends AppCompatActivity {
                         String selDay = spinnerDay.getSelectedItem().toString();
                         day = selDay.equals("Night") ? 1.0f : 0.0f;
                     } catch (Exception e) {}
-
+                    
                     // Scale numerical features using StandardScaler properties from training
                     float scaledTemp = (temp - 30.99f) / 5.61f;
                     float scaledHum = (hum - 38.61f) / 13.62f;
-
+                    
                     float[] weatherData = {scaledTemp, scaledHum, season, day};
-
+                    
                     runOnUiThread(() -> tvResult.setText("Running AQI Inference..."));
                     long startTime = System.currentTimeMillis();
                     qnnHelper.setTta(true);
                     float[] aqiProbs = qnnHelper.inferAQIAuto(frontMat, rearMat, weatherData);
                     long endTime = System.currentTimeMillis();
+                    
 
-
-
+                    
                     runOnUiThread(() -> {
                         if (aqiProbs != null && aqiProbs.length == 6) {
                             // The model outputs raw logits, so we apply Softmax to convert them to probabilities
@@ -598,7 +601,7 @@ public class HomeScreenActivity extends AppCompatActivity {
                                     maxLogit = aqiProbs[i];
                                 }
                             }
-
+                            
                             float sumExp = 0.0f;
                             float[] softmaxProbs = new float[6];
                             for (int i = 0; i < 6; i++) {
@@ -803,8 +806,8 @@ public class HomeScreenActivity extends AppCompatActivity {
     }
 
     /**
-     * Writes one benchmark run to files/bench_logs/: a summary line, then one row per second (temperatures, power
-     * mode, busy % per processor, samples finished, accuracy so far). For comparing runs off the device.
+     * Writes one benchmark run to files/bench_logs/: a summary line, then one row per second (temperatures, power mode,
+     * busy % per processor, samples finished, accuracy so far). For comparing runs off the device.
      */
     private void saveBenchLog(ResultView.Bench b, java.util.List<BenchmarkGraph.Point> pts, float cutoffC) {
         try {
@@ -844,7 +847,14 @@ public class HomeScreenActivity extends AppCompatActivity {
         }
     }
 
-    /** Test hook (adb): start a benchmark with the given settings, e.g. */
+    /**
+     * Test hook (adb): start a benchmark with the given settings, e.g.
+     * am start -n .../.HomeScreenActivity --ei bench_model 3 --ei bench_run_on 3 --ei bench_power 0 --ef bench_cutoff 70
+     * model 0 ResNet-50, 1 MobileNetV3, 2 Transformer, 3 Transformer + ML; run_on 0 NPU, 1 GPU, 2 CPU, 3 NPU + CPU,
+     * 4 NPU + GPU + CPU; power 0 Auto, 1 Burst, 2 Power saver.
+     * Optional: --ei bench_limit N (only N test samples), --ei npu_profile 1|2 (QNN profile, basic or detailed per op,
+     * saved to files/npu_profile/).
+     */
     private void startBenchFromIntent(android.content.Intent i) {
         if (i == null || !i.hasExtra("bench_run_on")) return;
         modelSpinner.setSelection(i.getIntExtra("bench_model", 3));
@@ -871,6 +881,33 @@ public class HomeScreenActivity extends AppCompatActivity {
         btnTestRandom.setVisibility(task == 1 ? View.VISIBLE : View.GONE);
         findViewById(R.id.btn_benchmark_accuracy).setVisibility(task == 2 ? View.VISIBLE : View.GONE);
         if (task == 0) expectedCategory = null;             // photos picked by hand have no known answer
+    }
+
+    /** The Benchmark page: the final model on the test set, with only the run-on and power choices and the graphs. */
+    private void benchmarkOnly() {
+        for (int id : new int[]{R.id.btn_drive_mode, R.id.btn_live_pipeline, R.id.btn_project_demo, R.id.btn_recorded_drive,
+                R.id.btn_latency_test, R.id.model_spinner, R.id.seg_task}) hideCard(findViewById(id));
+        LinearLayout root = (LinearLayout) scrollView.getChildAt(0);
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View c = root.getChildAt(i);
+            if (!(c instanceof TextView)) continue;
+            String t = ((TextView) c).getText().toString();
+            if (i == 0) ((TextView) c).setText("Benchmark");
+            else if (t.equals("Model") || t.equals("Task")) c.setVisibility(View.GONE);
+        }
+        dlc_name = "libqnn_transformer_ml.so";
+        taskChoice.setSelection(2);
+        showTask(2);
+        btnClearData.setVisibility(View.GONE);
+        btnBenchmarkAccuracy.setText("Start");
+        tvResult.setText("");
+    }
+
+    private static void hideCard(View v) {
+        while (v != null && !(v instanceof com.google.android.material.card.MaterialCardView)) {
+            v = v.getParent() instanceof View ? (View) v.getParent() : null;
+        }
+        if (v != null) v.setVisibility(View.GONE);
     }
 
     private static final long CLK_TCK = android.system.Os.sysconf(android.system.OsConstants._SC_CLK_TCK);

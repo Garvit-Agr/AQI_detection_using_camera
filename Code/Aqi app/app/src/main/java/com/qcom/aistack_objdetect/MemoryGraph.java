@@ -11,7 +11,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Map memory for one cell over time: estimate, uncertainty band and readings. */
+/**
+ * The map's memory for one area (the demo's memory spot), over drive time:
+ *   line + band   which class the map says there and how unsure it is (the band widens as the readings age)
+ *   dots          the buses' readings in that area (the class each said; number = bus)
+ * Each new reading pulls the estimate towards it by how sure it is compared with what the map already knows.
+ */
 public class MemoryGraph extends View {
 
     private static final int INK = 0xFF000000, TEXT = 0xFF8E8E93, GRID = 0xFFE5E5EA, LINE = 0xFF5856D6;

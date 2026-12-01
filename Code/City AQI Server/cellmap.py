@@ -1,8 +1,22 @@
-"""Per-cell AQI map: a Kalman filter on log(AQI) for every 100 m cell.
+"""
+The city AQI map: one estimate per area (cell) with its uncertainty, updated reading by reading.
 
-Each cell keeps an estimate m, its variance P and a learned staleness rate q. Surprising readings (> 3 sd) are held
-until a second reading confirms them. Readings also update nearby cells with extra variance from the variogram.
-Priors (time scale 335 s, distance scale 1485 m, range 0.139) were fitted on the TRAQID drives.
+Each cell holds, for the logarithm of the AQI:
+    m   the estimate            P   how unsure it is (variance)
+    q   how fast this cell goes stale (variance added per second): LEARNED per cell, not fixed
+
+A reading z with its own variance R does three things:
+  1. the cell's P is first grown for the time since its last reading (see Cell.var_at)
+  2. the estimate moves towards the reading by K = P / (P + R): far if the cell is unsure or the reading sure
+  3. q is corrected: if readings keep landing further from the estimate than P + R predicts, the cell is more
+     changeable than assumed and q grows; if they land closer, q shrinks
+A reading that is a surprise (more than 3 standard deviations from the estimate) is held back until a second reading
+agrees with it: then it is a real event and the cell jumps to it at once; otherwise it is dropped as a mistake.
+A reading also tells something about the cells around it: it is applied to neighbours with extra variance
+RANGE * (1 - exp(-distance / L)), i.e. what the measured variogram says two places that far apart differ by.
+
+Starting values come from the TRAQID drives (Look_Rate/results/m_and_c.json): time scale 335 s, distance scale 1485 m,
+range 0.139. They are only priors: q is learned per cell here, and PARAMS can be re-estimated from the readings.
 """
 import math
 
@@ -214,6 +228,23 @@ class CityMap:
                             stale_s=round(PARAMS['range_var'] / c.q)))    # this cell's own time scale, learned
         return out
 
+    @staticmethod
+    def conf_of(c, t):
+        """How sure the map is about a cell: 1 - its uncertainty / the uncertainty of an unread cell."""
+        return max(0.0, 1 - c.var_at(t) / PARAMS['prior_var'])
+
+    def forget_in(self, c, t, below=0.5):
+        """Seconds from t until the cell is less than half sure (None if it already is)."""
+        if self.conf_of(c, t) < below:
+            return None
+        lo, hi = 0.0, 60.0
+        while self.conf_of(c, t + hi) >= below and hi < 7 * 86400:
+            lo, hi = hi, hi * 2
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if self.conf_of(c, t + mid) >= below else (lo, mid)
+        return round(hi)
+
     def cell_detail(self, cell_id, t=None):
         try:
             ix, iy = (int(v) for v in cell_id.split('_'))
@@ -224,7 +255,7 @@ class CityMap:
             return None
         t = self.now if t is None else t
         aqi = math.exp(c.m)
-        return dict(id=cell_id, aqi=round(aqi, 1), sd=round(self._sd(c, t), 1), cat=category(aqi), n=c.n, buses=sorted(c.buses),
+        return dict(conf_now=round(self.conf_of(c, t), 3), forget_in_s=self.forget_in(c, t), id=cell_id, aqi=round(aqi, 1), sd=round(self._sd(c, t), 1), cat=category(aqi), n=c.n, buses=sorted(c.buses),
                     age_s=round(t - c.t, 1), events=c.events, stale_s=round(PARAMS['range_var'] / c.q),
                     waiting=c.pending is not None,
                     history=[dict(t=h[0], aqi=round(h[1], 1), sd=round(h[2], 1) if h[2] else None, reading=round(h[3], 1), kind=h[4])

@@ -34,7 +34,21 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** Runs the model over a recorded dashcam drive (front + rear) and writes readings.csv. */
+/**
+ * Recorded drive: the model run on a drive recorded by the car's dashcam (front + rear), read from memory.
+ *
+ * The QIDK takes one camera, so a drive is recorded on the dashcam's SD card and processed here afterwards. Copy the
+ * card to the laptop, make the plan there (08_City_AQI_Server/drive_tool.py prepare: which clip and second to read,
+ * its true time from the GPS log, the weather from the sensor node, the position), and push the folder:
+ *     adb push <drive folder>/. /sdcard/Android/data/com.qcom.aistack_objdetect/files/recorded/<name>/
+ * Each planned moment: the front and rear frames are decoded from the clips, the model runs on the NPU (Transformer +
+ * ML, 4 TTA views, trees), and one row goes to readings.csv in the same folder: the plan's columns, the class, how sure,
+ * the 6 probabilities, and the time it took (decode, NPU, total). An interrupted run carries on where it stopped.
+ * Then: drive_tool.py map readings.csv draws the drive on the map and compares the sampling rules.
+ * Without a plan.csv, every front clip is read once a second with default weather and no position.
+ *
+ * adb: am start -n com.qcom.aistack_objdetect/.RecordedDriveActivity --es drive <name> [--ez autorun true]
+ */
 public class RecordedDriveActivity extends AppCompatActivity {
 
     static { System.loadLibrary("objectdetectionYoloNas"); }

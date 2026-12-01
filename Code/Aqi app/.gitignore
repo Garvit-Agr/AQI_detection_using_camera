@@ -1,13 +1,19 @@
-# The repo root ignores *.so and *.bin; the app needs its models and native libraries.
-!*.so
-!*.bin
-
-.gradle/
+# build output and local settings
 build/
-.cxx/
-.externalNativeBuild/
-local.properties
+.gradle/
 .idea/
 *.iml
+local.properties
 *.apk
-__pycache__/
+
+# dependencies, fetched by get_dependencies.sh (not stored in git)
+sdk/
+downloads/
+app/src/main/jniLibs/
+app/src/main/assets/qnn_*.bin
+app/src/main/cpp/Log/
+app/src/main/cpp/PAL/
+app/src/main/cpp/Utils/
+app/src/main/cpp/QNN/
+app/src/main/cpp/include/Qnn*.h
+app/src/main/cpp/include/QnnTypeMacros.hpp

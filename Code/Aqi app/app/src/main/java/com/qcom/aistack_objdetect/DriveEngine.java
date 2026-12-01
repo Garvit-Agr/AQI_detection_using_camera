@@ -16,12 +16,24 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
-/** Drive mode engine: frame source, NPU readings and sensors on separate threads. */
+/**
+ * Runs drive mode. Three jobs on their own threads:
+ *
+ *   LOADERS (1-4 CPU threads, the controller picks how many) prepare the frame that will be on screen at the next
+ *           planned evaluation, so it is ready when the NPU needs it.
+ *   ENGINE  (one thread) once a second asks the controller what to do and applies it live (NPU power mode,
+ *           loader threads, TTA); in between it runs the model only when the next evaluation is due.
+ *           Every other camera/video frame is skipped: that is where the power is saved.
+ *   UI      gets a snapshot after every tick and every evaluation.
+ *
+ * The frames come from a DriveSources.Source: the pre-recorded drive video or the live camera.
+ * The drive's clock starts when the engine is ready; the screen plays the video on the same clock.
+ * Every second is written to a CSV log so a drive can be checked afterwards.
+ */
 public class DriveEngine {
 
     private static final String TAG = "DriveEngine";
     private static final int HISTORY_S = 120;              // graph keeps the last 2 minutes
-    private static final String MODEL = QNNHelper.TRANSFORMER_ML;
 
     /** One second of history for the graph. */
     public static class Tick {
@@ -142,6 +154,17 @@ public class DriveEngine {
 
     /** The look-rate rule (AutoController.SPEED_RULE or NYQUIST_RULE). */
     public void setRule(AutoController.Rule r) { controller.setRule(r); state.rule = r; }
+
+    /**
+     * The photo the double-view models get as "rear": on the live camera the same frame as the front, so they
+     * read one view twice; Single view keeps the real rear (for its Rear option) and pre-recorded drives keep theirs.
+     */
+    private org.opencv.core.Mat rearFor(org.opencv.core.Mat front, org.opencv.core.Mat rear) {
+        return source instanceof DriveSources.Camera && ModelChoice.model(ctx) != ModelChoice.SINGLE ? front : rear;
+    }
+
+    /** Front or rear for the single-view model, without reloading it (ModelChoice). */
+    public void setSide(int side) { QNNHelper h = helper; if (h != null) h.setSide(side); }
 
     /** NPU power mode chosen on the screen (burst, power_saver), or null to let the controller choose. */
     public void setPowerMode(String profile) { forcedProfile = profile; }
@@ -270,7 +293,7 @@ public class DriveEngine {
 
     private boolean setUp() throws Exception {
         helper = new QNNHelper((android.app.Application) ctx);
-        if (!helper.loadingMODELS("libQnnHtp.so", MODEL, "power_saver")) {
+        if (!helper.loadingMODELS("libQnnHtp.so", ModelChoice.lib(ctx), "power_saver")) {
             publish("Could not load the model on the NPU.");
             helper = null;
             return false;
@@ -408,8 +431,8 @@ public class DriveEngine {
     }
 
     /**
-     * Reads speed and clock from the rear frame on screen, on a loader thread (decoding takes ~50 ms, reading ~1
-     * ms). The clock gives the time-lapse: dashcam seconds between two photos / video seconds between them.
+     * Reads speed and clock from the rear frame on screen, on a loader thread (decoding takes ~50 ms, reading ~1 ms).
+     * The clock gives the time-lapse: dashcam seconds between two photos / video seconds between them.
      */
     private void readOverlay(long key) {
         if (overlay == null || overlayBusy) return;
@@ -486,7 +509,7 @@ public class DriveEngine {
                     DriveSources.Frame f = cam.loadBest();
                     if (f == null) continue;
                     long t0 = System.nanoTime();
-                    float[] logits = helper.inferAQIAuto(QNNHelper.MAIN, f.front, f.rear, f.weather);
+                    float[] logits = infer(f.front, rearFor(f.front, f.rear), f.weather);
                     ns += System.nanoTime() - t0;
                     if (logits == null || logits.length != 6) { f.release(); continue; }
                     double[] p = softmax(logits);
@@ -528,7 +551,7 @@ public class DriveEngine {
             cached = s;
         }
         long t0 = System.nanoTime();
-        float[] logits = helper.inferAQIAuto(QNNHelper.MAIN, s.front, s.rear, s.weather);   // TTA views are copies: s is not changed
+        float[] logits = infer(s.front, rearFor(s.front, s.rear), s.weather);   // TTA views are copies: s is not changed
         long ns = System.nanoTime() - t0;
         record(s, logits, ns, System.currentTimeMillis());
     }
@@ -556,7 +579,7 @@ public class DriveEngine {
                             mine = f;
                         }
                         long t0 = System.nanoTime();
-                        float[] logits = helper.inferAQIAuto(QNNHelper.MAIN, mine.front, mine.rear, mine.weather);
+                        float[] logits = infer(mine.front, rearFor(mine.front, mine.rear), mine.weather);
                         record(mine, logits, System.nanoTime() - t0, System.currentTimeMillis());
                     }
                 } catch (InterruptedException ignored) {
@@ -674,6 +697,20 @@ public class DriveEngine {
         else if (state.ready) state.status = "Running";
         state.history = new ArrayList<>(history);
         if (listener != null) listener.onState(state);
+    }
+
+    /** Where the time of each reading goes, for a QIDK panel (null: not collected). */
+    volatile QidkStats qidk;
+
+    /** The model on the NPU; with a QIDK panel attached, timed stage by stage (camera frames need no decode). */
+    private float[] infer(org.opencv.core.Mat front, org.opencv.core.Mat rear, float[] weather) {
+        QidkStats q = qidk;
+        if (q == null) return helper.inferAQIAuto(QNNHelper.MAIN, front, rear, weather);
+        QNNHelper.Timing t = new QNNHelper.Timing();
+        long t0 = System.nanoTime();
+        float[] out = helper.inferAQITimed(QNNHelper.MAIN, front, rear, weather, t);
+        if (out != null && out.length == 6) q.reading(0, System.nanoTime() - t0, t, softmax(out));
+        return out;
     }
 
     private static double[] softmax(float[] z) {

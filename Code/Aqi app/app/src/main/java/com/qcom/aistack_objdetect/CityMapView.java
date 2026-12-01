@@ -23,14 +23,23 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Hyderabad map (offline OSM tile) with the demo fleet and the cells it has read. */
+/**
+ * The street map (OpenStreetMap, one picture in the assets: city_map.jpg + .json, works offline) with the demo fleet on
+ * it: every 100 m area the buses have read (colour = AQI category, how solid = how sure the map is now) and every bus
+ * as 🚌 (the dot under it = its last reading). A ring flashes when a bus takes a reading.
+ *
+ * Two modes: the demo page (the camera follows the demo script: whole city, then the memory spot, then the whole
+ * city again; pinch and drag to look around, double-tap to give the camera back) and a bus page (follows one bus).
+ */
 public class CityMapView extends View {
 
     public interface OnBus { void tapped(int id); }
 
-    private static Bitmap base;
+    static Bitmap base;
     private static double tileX0, tileY0;
-    private static final int ZOOM = 13;
+    private static int ZOOM = 13;
+    /** The area the whole-map view fits: north, west, south, east. */
+    private static double[] CITY = {17.545, 78.31, 17.325, 78.585};
 
     private DemoFleet fleet;
     private int follow = -1;
@@ -99,16 +108,19 @@ public class CityMapView extends View {
         });
     }
 
-    private static synchronized void loadBase(Context c) {
+    static synchronized void loadBase(Context c) {
         if (base != null) return;
-        try (InputStream in = c.getAssets().open("hyd_map_z13.json")) {
+        try (InputStream in = c.getAssets().open("city_map.json")) {
             byte[] buf = new byte[in.available()];
             int n = in.read(buf);
             JSONObject o = new JSONObject(new String(buf, 0, n, "UTF-8"));
+            ZOOM = o.optInt("zoom", 13);
             tileX0 = o.getDouble("tile_x0");
             tileY0 = o.getDouble("tile_y0");
+            org.json.JSONArray f = o.optJSONArray("fit");
+            if (f != null) CITY = new double[]{f.getDouble(0), f.getDouble(1), f.getDouble(2), f.getDouble(3)};
         } catch (Exception e) { tileX0 = 5877; tileY0 = 3689; }
-        try (InputStream in = c.getAssets().open("hyd_map_z13.jpg")) {
+        try (InputStream in = c.getAssets().open("city_map.jpg")) {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inPreferredConfig = Bitmap.Config.RGB_565;
             base = BitmapFactory.decodeStream(in, null, o);
@@ -123,11 +135,14 @@ public class CityMapView extends View {
         if (ageChoice != null) return ageChoice;
         if (follow >= 0 || fleet == null) return false;
         double t = fleet.videoMs() / 1000.0;
-        return t >= DemoScript.AGE_FROM_S && t < DemoScript.CITY_FROM_S;
+        return t >= DemoTimeline.AGE_FROM_S && t < DemoTimeline.CITY_FROM_S;
     }
     public void setOnBus(OnBus l) { onBus = l; }
     /** Follow one bus (bus page), at street level. */
-    public void follow(int busId) { follow = busId; scale = 3.2; }
+    public void follow(int busId) { follow = busId; scale = 3.2 / zoomFactor(); }
+
+    /** Map pixels per zoom-13 pixel (8 for a zoom-16 map). */
+    private static double zoomFactor() { return Math.pow(2, ZOOM - 13); }
 
     @Override
     public boolean onTouchEvent(MotionEvent e) {
@@ -153,9 +168,6 @@ public class CityMapView extends View {
         return new float[]{(float) ((p[0] - cx) * scale + getWidth() / 2.0), (float) ((p[1] - cy) * scale + getHeight() / 2.0)};
     }
 
-    // the city: Lingampally to Uppal, Kompally to Falaknuma
-    private static final double[] CITY = {17.545, 78.31, 17.325, 78.585};
-
     private double fitScale() {
         double[] a = mapPx(CITY[0], CITY[1]), b = mapPx(CITY[2], CITY[3]);
         return Math.min(getWidth() / (b[0] - a[0]), getHeight() / (b[1] - a[1]));
@@ -172,15 +184,15 @@ public class CityMapView extends View {
         double[] whole = {city[0], city[1], fitScale()};
         if (fleet == null || fleet.memorySpot.isEmpty()) return whole;
         double[] spot = mapPx(fleet.memoryLat, fleet.memoryLon);
-        double[] close = {spot[0], spot[1], Math.max(5.5, fitScale() * 9)};
-        double[] wide = {spot[0], spot[1], Math.max(1.6, fitScale() * 2.6)};
+        double[] close = {spot[0], spot[1], Math.max(5.5 / zoomFactor(), fitScale() * (ZOOM >= 15 ? 4 : 9))};
+        double[] wide = {spot[0], spot[1], Math.max(1.6 / zoomFactor(), fitScale() * (ZOOM >= 15 ? 1.8 : 2.6))};
         double t = videoMs / 1000.0;
         if (t < 1) return whole;
         if (t < 3) return blend(whole, close, (t - 1) / 2);
-        if (t < DemoScript.AGE_FROM_S) return close;
-        if (t < DemoScript.AGE_FROM_S + 3) return blend(close, wide, (t - DemoScript.AGE_FROM_S) / 3);
-        if (t < DemoScript.CITY_FROM_S) return wide;
-        if (t < DemoScript.CITY_FROM_S + 4) return blend(wide, whole, (t - DemoScript.CITY_FROM_S) / 4);
+        if (t < DemoTimeline.AGE_FROM_S) return close;
+        if (t < DemoTimeline.AGE_FROM_S + 3) return blend(close, wide, (t - DemoTimeline.AGE_FROM_S) / 3);
+        if (t < DemoTimeline.CITY_FROM_S) return wide;
+        if (t < DemoTimeline.CITY_FROM_S + 4) return blend(wide, whole, (t - DemoTimeline.CITY_FROM_S) / 4);
         return whole;
     }
 
@@ -262,10 +274,10 @@ public class CityMapView extends View {
         // the memory spot (during the memory scene, and on the city view)
         if (!fleet.memorySpot.isEmpty() && followed == null) {
             float[] s = screen(fleet.memoryLat, fleet.memoryLon);
-            boolean scene = v < DemoScript.CITY_FROM_S * 1000;
+            boolean scene = v < DemoTimeline.CITY_FROM_S * 1000;
             line.setColor(scene ? 0xFF5856D6 : 0x805856D6);
             line.setStrokeWidth((scene ? 2.5f : 1.5f) * d);
-            float r = (float) Math.max(10 * d, 150 * scale / 18.2);           // ~150 m
+            float r = (float) Math.max(10 * d, 150 * scale * zoomFactor() / 18.2);           // ~150 m
             c.drawCircle(s[0], s[1], r, line);
             if (scene) {
                 text.setTypeface(Typeface.DEFAULT_BOLD);
@@ -290,7 +302,7 @@ public class CityMapView extends View {
         }
 
         // the buses
-        float size = (followed != null ? 30 : scale > 1.5 ? 26 : 20) * d;
+        float size = (followed != null ? 30 : scale * zoomFactor() > 1.5 ? 26 : 20) * d;
         emoji.setTextSize(size);
         for (DemoFleet.Bus b : fleet.buses) {
             float[] s = screen(b.lat, b.lon);
@@ -338,7 +350,7 @@ public class CityMapView extends View {
         text.setTextAlign(Paint.Align.RIGHT);
         c.drawText("© OpenStreetMap contributors", w - 6 * d, h - 6 * d, text);
         text.setTextAlign(Paint.Align.LEFT);
-        double metresPerPx = 18.24 / scale;                  // zoom 13 at Hyderabad's latitude
+        double metresPerPx = 18.24 / zoomFactor() / scale;   // 18.24 m per pixel at zoom 13, Hyderabad's latitude
         double bar = 100;
         for (double b : new double[]{200, 500, 1000, 2000, 5000}) if (b / metresPerPx <= 110 * d) bar = b;
         float bw = (float) (bar / metresPerPx);

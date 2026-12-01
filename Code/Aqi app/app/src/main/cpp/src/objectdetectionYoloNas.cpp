@@ -1,5 +1,7 @@
 //============================================================================
 // Copyright (c) 2024 Qualcomm Innovation Center, Inc. All rights reserved.
+// SPDX-License-Identifier: BSD-3-Clause-Clear
+//============================================================================
 
 #include <opencv2/core.hpp>
 #include <jni.h>
@@ -127,8 +129,10 @@ Java_com_qcom_aistack_1objdetect_QNNHelper_initQNN(JNIEnv *env, jobject thiz, jo
         modelobj = new SSDMobileNetV2_Model();
     } else if (model_string == "libqnn_resnet.so" || model_string == "libqnn_mobilenet.so" || model_string == "libqnn_transformer.so" || model_string == "libqnn_transformer_ml.so") {
         modelobj = nullptr; // Not used by AQI inference
-    } else if (model_string == "libqnn_transformer_ml_fp16.so") {
-        // FP16 Transformer + ML for the GPU. A model library carries its own weights, so no asset is needed.
+    } else if (model_string == "libqnn_transformer_ml_fp16.so" || model_string == "libqnn_transformer_single.so"
+               || model_string == "libqnn_transformer_single_fp16.so" || model_string == "libqnn_transformer_single_fp32.so") {
+        // FP16 Transformer + ML for the GPU, and the single-view network (INT8 NPU, FP16 GPU, FP32 CPU).
+        // A model library carries its own weights, so no asset is needed.
         modelobj = nullptr;
         std::string r = build_network(model_string.c_str(), backend_string.c_str(), nullptr, 0, perfLevelStr);
         return env->NewStringUTF(("Building Models Network:\n" + r).c_str());
@@ -137,9 +141,9 @@ Java_com_qcom_aistack_1objdetect_QNNHelper_initQNN(JNIEnv *env, jobject thiz, jo
         return NULL;
     }
 
-    std::string bin_name = (model_string == "libqnn_resnet.so") ? "qnn_resnet.bin" :
-                           (model_string == "libqnn_transformer.so") ? "qnn_transformer.bin" :
-                           (model_string == "libqnn_transformer_ml.so") ? "qnn_transformer_ml.bin" :
+    std::string bin_name = (model_string == "libqnn_resnet.so") ? "qnn_resnet.bin" : 
+                           (model_string == "libqnn_transformer.so") ? "qnn_transformer.bin" : 
+                           (model_string == "libqnn_transformer_ml.so") ? "qnn_transformer_ml.bin" : 
                            "qnn_mobilenet.bin";
     if (model_string != "libqnn_resnet.so" && model_string != "libqnn_mobilenet.so" && model_string != "libqnn_transformer.so" && model_string != "libqnn_transformer_ml.so") {
         bin_name = model_string; // fallback for yolo
@@ -249,7 +253,7 @@ Java_com_qcom_aistack_1objdetect_QNNHelper_inferAQI(JNIEnv *env, jobject thiz, j
     if (inst == nullptr) return nullptr;
     cv::Mat& frontImg = *(cv::Mat*)frontMatAddr;
     cv::Mat& rearImg = *(cv::Mat*)rearMatAddr;
-
+    
     // Convert float[] to std::vector
     jsize len = env->GetArrayLength(weatherData);
     jfloat *body = env->GetFloatArrayElements(weatherData, 0);
@@ -258,9 +262,11 @@ Java_com_qcom_aistack_1objdetect_QNNHelper_inferAQI(JNIEnv *env, jobject thiz, j
 
     // Zero-Cost Folded Preprocessing: Fold ImageNet (pixel / 255 - mean) / std directly into alpha/beta SIMD linear conversion
     // alpha = 1.0 / (255.0 * std), beta = -mean / std
+    // Splits raw UINT8 RGB channels directly and writes directly into output planar buffer via single fused ARM NEON pass.
+    // one buffer per thread, so the NPU and GPU worker threads never overwrite each other
     static thread_local std::vector<float32_t> s_front_data(1 * 3 * 224 * 224);
     static thread_local std::vector<float32_t> s_rear_data(1 * 3 * 224 * 224);
-
+    
     // The converted QNN graphs take NHWC input ([1,224,224,3]: R,G,B interleaved per pixel), ImageNet-normalized.
     auto preprocess = [](cv::Mat& img, float32_t* out_ptr) {
         cv::Mat resized, rgb, f32;
@@ -271,26 +277,26 @@ Java_com_qcom_aistack_1objdetect_QNNHelper_inferAQI(JNIEnv *env, jobject thiz, j
         cv::add(f32, cv::Scalar(-0.485f / 0.229f, -0.456f / 0.224f, -0.406f / 0.225f), f32);
         memcpy(out_ptr, f32.data, 224 * 224 * 3 * sizeof(float));
     };
-
+    
     preprocess(frontImg, s_front_data.data());
     preprocess(rearImg, s_rear_data.data());
-
+    
     std::vector<float32_t*> inputs = { s_front_data.data(), s_rear_data.data(), weather.data() };
-
+    
     std::vector<float32_t> output_buf(6); // 6 classes
     std::vector<size_t> output_dims;
-
+    
     lock.lock();
     long long t0 = nowNs();
     sample_app::StatusCode execStatus = inst->executeAQIGraphs(inputs, output_buf.data(), output_dims);
     g_execNs[slot == 1 ? 1 : 0] += nowNs() - t0;
     lock.unlock();
-
+    
     if (execStatus != sample_app::StatusCode::SUCCESS) {
         LOGE("AQI Inference failed");
         return nullptr;
     }
-
+    
     jfloatArray result = env->NewFloatArray(6);
     env->SetFloatArrayRegion(result, 0, 6, output_buf.data());
     return result;
@@ -300,13 +306,13 @@ Java_com_qcom_aistack_1objdetect_QNNHelper_inferAQI(JNIEnv *env, jobject thiz, j
 // Transformer + ML model: runs the AQIFormer graph on the selected backend and returns ALL its outputs packed as
 //   [0..5] aqi_logits, [6..8] season_logits, [9..10] time_logits, [11..266] last_token   (267 floats)
 // The tree meta-classifier / blending is done on the Java side (AqiPostProcessor).
+// The single-image model has one photo input: pass it as front and 0 as rear, the graph then gets {image, weather}.
 extern "C" JNIEXPORT jfloatArray JNICALL
 Java_com_qcom_aistack_1objdetect_QNNHelper_inferAQIFull(JNIEnv *env, jobject thiz, jint slot, jlong frontMatAddr, jlong rearMatAddr, jfloatArray weatherData) {
     sample_app::QnnSampleApp* inst = (slot == 1) ? app2.get() : app.get();
     std::mutex& lock = (slot == 1) ? mtx2 : mtx;
     if (inst == nullptr) return nullptr;
     cv::Mat& frontImg = *(cv::Mat*)frontMatAddr;
-    cv::Mat& rearImg = *(cv::Mat*)rearMatAddr;
 
     jsize len = env->GetArrayLength(weatherData);
     jfloat *body = env->GetFloatArrayElements(weatherData, 0);
@@ -325,9 +331,13 @@ Java_com_qcom_aistack_1objdetect_QNNHelper_inferAQIFull(JNIEnv *env, jobject thi
         memcpy(out_ptr, f32.data, 224 * 224 * 3 * sizeof(float));
     };
     preprocess(frontImg, f_data.data());
-    preprocess(rearImg, r_data.data());
-
-    std::vector<float32_t*> inputs = { f_data.data(), r_data.data(), weather.data() };
+    std::vector<float32_t*> inputs;
+    if (rearMatAddr != 0) {
+        preprocess(*(cv::Mat*)rearMatAddr, r_data.data());
+        inputs = { f_data.data(), r_data.data(), weather.data() };
+    } else {
+        inputs = { f_data.data(), weather.data() };
+    }
     std::vector<std::string> names;
     std::vector<std::vector<float>> outs;
 

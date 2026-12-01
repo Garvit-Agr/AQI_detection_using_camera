@@ -15,7 +15,18 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/** Saves one frame pair and one row of readings per second (TRAQID format). */
+/**
+ * Dataset collection: while it is on, once a second the newest camera frame(s) and everything known at that moment
+ * are saved, in the same shape as TRAQID (one image pair + one row of readings):
+ *
+ *   <app files>/drives/drive_<date>_<time>/
+ *       front/000001.jpg ...      rear/000001.jpg ...  (rear only with two cameras)
+ *       drive.csv                 one row per saved frame
+ *
+ * Columns: frame, time, epoch_ms, lat, lon, speed_kmh, temp_c, hum_pct, pm25, pm10, aqi, aqi_cat, weather_source,
+ * pred_cat, pred_conf. Empty = not known at that moment (no GPS fix, no PM sensor ...).
+ * Pull a drive with:  adb pull /sdcard/Android/data/com.qcom.aistack_objdetect/files/drives
+ */
 public class DriveRecorder {
 
     private static final String TAG = "DriveRecorder";

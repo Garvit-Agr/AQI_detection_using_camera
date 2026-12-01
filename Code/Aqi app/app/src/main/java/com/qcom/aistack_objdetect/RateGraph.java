@@ -11,7 +11,12 @@ import android.view.View;
 import java.util.List;
 import java.util.Locale;
 
-/** Dynamic look rate over the last 2 minutes. */
+/**
+ * The dynamic look rate over the last 2 minutes (DynamicRate):
+ *   top     readings per second: the rate (blue) between the floor (green) and the ceiling (grey dashed);
+ *           every reading taken is a tick on the baseline
+ *   bottom  headroom (orange) and need (purple), 0..1, with need's three reasons as thin lines
+ */
 public class RateGraph extends View {
 
     private static final int RATE = 0xFF007AFF, FLOOR = 0xFF248A3D, CEILING = 0xFF8E8E93, HEADROOM = 0xFFFF9500, NEED = 0xFFAF52DE;

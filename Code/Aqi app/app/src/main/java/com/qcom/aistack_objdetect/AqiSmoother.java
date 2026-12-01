@@ -1,6 +1,17 @@
 package com.qcom.aistack_objdetect;
 
-/** Jump guard over the 6 CPCB classes: a jump of 2+ classes waits for a second reading. */
+/**
+ * The memory behind the Predicted card, over the 6 CPCB categories (Good, Satisfactory, Moderate, Poor, Very Poor,
+ * Severe). It is a jump guard:
+ *
+ *   - Normally the card shows the newest reading. On TRAQID the sensor label itself flips between neighbours
+ *     (Satisfactory <-> Moderate) every few photos, so averaging old readings only made the card lag behind
+ *     (QIDK drive, 4 runs, 171 looks: Bayes filter 56.7%, this guard 66.1%, single readings 67.3%).
+ *   - A reading 2 or more categories away from the card (e.g. Good -> Moderate) is almost never real, so it is held
+ *     back: the card changes only when the next reading agrees that the air really moved that far.
+ *   - After a long gap (2 min or 300 m of road since the last reading) the old answer no longer means much, so even
+ *     a big jump is taken at once.
+ */
 public class AqiSmoother {
 
     public static final String[] NAMES = BenchmarkPipeline.CATEGORIES;

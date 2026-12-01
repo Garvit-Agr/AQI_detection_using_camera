@@ -9,7 +9,12 @@ import android.view.View;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Map of the cells around the unit, coloured by class, faded by uncertainty. */
+/**
+ * The roads around the unit as AQI cells: north is up, the unit is the dot in the middle, 600 m to each side.
+ * Colour = CPCB category, how solid = how sure. The cells are the server's (all buses) when the unit is connected,
+ * otherwise its own. The cell the unit is in has a black outline; the line behind the dot is where it came from.
+ * No street map underneath (works offline); the website shows the same cells on a street map.
+ */
 public class AreaMapView extends View {
 
     private static final int[] COLORS = {0xFF34C759, 0xFFA6D84A, 0xFFFFCC00, 0xFFFF9500, 0xFFFF3B30, 0xFFA2213E};

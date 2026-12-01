@@ -6,11 +6,15 @@ import android.content.IntentFilter;
 import android.os.BatteryManager;
 import android.util.Log;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
 
-/** Power, energy and temperature during a benchmark run. */
+/**
+ * Measures power, energy and temperature around a benchmark run.
+ *
+ *   power (W)              = battery voltage x battery current, sampled every 100 ms while the benchmark runs
+ *   energy per prediction  = average power x run time / number of predictions
+ *
+ * Temperatures come from the chip's thermal sensors (NPU = nsphvx/nsphmx, CPU = hottest cpu core).
+ */
 public class PowerMonitor {
 
     private static final String TAG = "PowerMonitor";
@@ -112,23 +116,6 @@ public class PowerMonitor {
     }
 
     static float zoneTemp(String name, boolean prefix) {
-        float best = 0;
-        File[] zones = new File("/sys/class/thermal").listFiles((d, n) -> n.startsWith("thermal_zone"));
-        if (zones == null) return 0;
-        for (File z : zones) {
-            String type = readLine(new File(z, "type"));
-            if (type == null || !(prefix ? type.startsWith(name) : type.equals(name))) continue;
-            String t = readLine(new File(z, "temp"));
-            try { best = Math.max(best, Integer.parseInt(t.trim()) / 1000f); } catch (Exception ignored) { }
-        }
-        return best;
-    }
-
-    private static String readLine(File f) {
-        try (BufferedReader r = new BufferedReader(new FileReader(f))) {
-            return r.readLine();
-        } catch (Exception e) {
-            return null;
-        }
+        return QidkSensors.temp(name, prefix);                // zone files found once, not scanned on every read
     }
 }

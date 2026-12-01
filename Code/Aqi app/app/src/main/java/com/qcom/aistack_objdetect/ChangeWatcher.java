@@ -4,7 +4,21 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Cheap checks between readings that trigger an extra reading when the scene changes. */
+/**
+ * Watches the camera between readings, cheaply, so a sudden change in the scene is not missed.
+ *
+ * Four times a second it reads 4 numbers from the newest frame on the CPU (HazeFeatures, ~2 ms):
+ *   haze        dark channel: haze lifts the darkest pixels
+ *   visibility  contrast of the top third (sky and distance)
+ *   brightness  mean brightness
+ *   colour      blue / red of the top third (blue sky against a grey-brown one)
+ * Each is compared with its own recent normal value (a ~10 s running average) and its usual wobble (running mean
+ * absolute deviation). change = how far it is from normal, in units of that wobble. Sharpness is left out on
+ * purpose: a bump blurs a frame without the air changing.
+ *
+ * If any change stays above TRIGGER for 2 checks in a row (0.5 s), it asks for an extra reading at once, unless a
+ * reading was taken in the last MIN_GAP_MS. The NPU is idle almost all the time, so the extra reading is cheap.
+ */
 public class ChangeWatcher {
 
     public static final String[] NAMES = {"haze", "visibility", "brightness", "colour"};
