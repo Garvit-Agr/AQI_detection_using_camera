@@ -730,4 +730,13 @@ The Dog Breed Finder app was our warm-up for model conversion and Android deploy
 
 The Android project is in [`Part2_Android_Deployment/image-classifiers`](<Code/Dog Breed Finder app/Part2_Android_Deployment/image-classifiers>). Follow that project's dependencies rather than substituting the final AQI app's QNN files.
 
-## AI usage
+## AI usage and transparency
+
+We used AI assistants (LLM-based chat and coding tools) during this project. This is where and how:
+
+| Where | How we used it |
+|---|---|
+| **Idea generation** | Brainstorming ways to improve accuracy (test-time augmentation, tree meta-classifier, haze features), the memory idea, and scaling the system to a city map with buses. |
+| **Research** | Exploring the research already done in this field (image-based air quality estimation, traffic and pollution studies), and understanding QNN / Hexagon NPU documentation and errors. |
+| **Code creation** | Writing a large part of the Java code for the Android AQI app (pages, drive mode, benchmark pipeline, sensor link, maps and graphs), plus helper Python scripts for the server and data tools. |
+| **Learning** | Learning ML concepts we had not used before: transformers and attention, quantisation (INT8 vs FP16), gradient-boosted trees, Kalman filters, the Nyquist sampling idea, and how to evaluate models fairly. |
