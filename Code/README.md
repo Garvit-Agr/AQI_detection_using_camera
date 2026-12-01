@@ -1,6 +1,6 @@
 # Code
 
-Everything we wrote for the project. **The final version is `Aqi app`** (it started as our first CPU/GPU app and grew
+Everything we wrote for the project. **The final version is `Final AQI app`** (it started as our first CPU/GPU app and grew
 into the final NPU app), together with the city server next to it. The other folders are earlier stages, kept so the
 whole journey can be followed.
 
@@ -8,7 +8,7 @@ whole journey can be followed.
 
 | Folder | What is in it |
 |---|---|
-| [`Aqi app/`](<Aqi app>) | The Android app exactly as it runs on our QIDK: model testing, Drive mode, the 15-bus Fleet demo. Start with its [`setup.md`](<Aqi app/setup.md>). |
+| [`Final AQI app/`](<Final AQI app>) | The Android app exactly as it runs on our QIDK: model testing, Drive mode, the 15-bus Fleet demo. Start with its [`setup.md`](<Final AQI app/setup.md>). |
 | [`City AQI Server/`](<City AQI Server>) | The laptop server and website for the live city map (Python standard library only). |
 
 ## Earlier work (before the final app)
@@ -22,7 +22,7 @@ whole journey can be followed.
 ## How the pieces fit
 
 ```
- dashcam photos + weather ──► Aqi app (QIDK)  ── NPU: AQIFormer INT8, 4 views
+ dashcam photos + weather ──► Final AQI app (QIDK)  ── NPU: AQIFormer INT8, 4 views
                                     │                  CPU: 1,800 trees, jump guard, f(v), auto power
                                     │  class + GPS + time + age, every reading
                                     ▼

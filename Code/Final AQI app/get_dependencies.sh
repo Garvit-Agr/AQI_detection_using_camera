@@ -2,7 +2,7 @@
 # Fetches everything the app needs that is not stored in git, so the build is identical to the app on our QIDK.
 #
 #   export QNN_SDK_ROOT=/path/to/qairt/2.47.0.260601      # Qualcomm AI Runtime (QAIRT / QNN) SDK 2.47
-#   ./get_dependencies.sh
+#   ./get_dependencies.sh [--dependencies-only]
 #
 # What it does:
 #   1. OpenCV 4.13.0 Android SDK                      -> sdk/
@@ -13,6 +13,12 @@
 #      from the GitHub release "final-app" (or from files you put in downloads/ yourself)
 set -e
 cd "$(dirname "$0")"
+DEPENDENCIES_ONLY=false
+case "${1:-}" in
+  "") ;;
+  --dependencies-only) DEPENDENCIES_ONLY=true ;;
+  *) echo "Usage: $0 [--dependencies-only]"; exit 1 ;;
+esac
 RELEASE=https://github.com/ESW-M26/esw-m26-8_primeteam/releases/download/final-app
 JNI=app/src/main/jniLibs/arm64-v8a
 CPP=app/src/main/cpp
@@ -48,6 +54,10 @@ done
 
 echo "== 4. Our models"
 mkdir -p downloads app/src/main/assets
+if [ "$DEPENDENCIES_ONLY" = true ]; then
+  echo "Dependencies ready. Extract the model package into app/src/main/ before building (see setup.md)."
+  exit 0
+fi
 for f in aqi_models_jnilibs.zip aqi_models_assets.zip; do
   [ -f "downloads/$f" ] || curl -fL -o "downloads/$f" "$RELEASE/$f" || {
     echo "Could not download $f. Get it from the repository's Releases page (tag final-app) into downloads/ and run again."

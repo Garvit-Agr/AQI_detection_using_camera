@@ -1,9 +1,11 @@
-# Final AQI App (QIDK)
+# Final AQI app (QIDK)
 
 This is the Android app that runs on our Qualcomm QIDK in the final demo. It predicts the CPCB air-quality class from
 two dashcam photos plus the weather, on the Hexagon NPU, and it can do that live on a moving vehicle.
 
-**To build and run it, follow [`setup.md`](setup.md).** You'll get the exact app we demoed.
+**To build and run it, follow [`setup.md`](setup.md).** The main [project README](../../README.md) explains the final modes, results, and laptop connection.
+
+**Models: [Google Drive — Trained Models](https://drive.google.com/drive/folders/1Tde61SaITnDiSVzcqi9VKrKyjehBsaCA?usp=sharing).** Download `AQI_app_models.zip`, and use matching final post-processing assets, including `trees_weather.bin`. See the setup guide for the local-package and split-package routes.
 
 ![The app's pages](../../Demos/images/app_home.jpg)
 
@@ -30,7 +32,7 @@ model-testing machine under it. Three pages hang off it:
 
 **Fleet demo.**
 - 15 buses, each replaying its own 2-minute part of our drive, all read for real on this one NPU.
-- Each bus has its own f(v), jump guard and auto power.
+- Each bus has its own f(v) and jump guard. All buses share the device's thermal state and NPU power profile.
 - Every reading goes to the laptop server, which shows the city map. The class on each bus matches the server.
 
 ## How a reading works
@@ -58,12 +60,13 @@ model-testing machine under it. Three pages hang off it:
 | `get_dependencies.sh` | Downloads or copies everything not stored in git. |
 | `tools/push_data_to_qidk.sh`, `tools/drive_data/` | Puts our 19 Nov drive and the 15-bus fleet on the QIDK. |
 
-## Not in git (fetched by `get_dependencies.sh`)
+## Dependencies and files outside git
 
-| What | Size | From |
-|---|---|---|
-| OpenCV 4.13.0 Android SDK | ~950 MB | opencv.org (SourceForge) |
-| QNN runtime libraries and SDK sample sources | ~600 MB | your Qualcomm QAIRT 2.47 SDK |
-| Our compiled models (8 `.so` + 4 `.bin`) | 1.7 GB | this repository's release `final-app` |
+| What | From |
+|---|---|
+| OpenCV 4.13.0 Android SDK | SourceForge, through the dependency script |
+| QNN runtime libraries and SDK sample sources | Your installed Qualcomm QAIRT 2.47 SDK |
+| Compiled models | The Google Drive link above or supplied split model packages |
+| Drive videos and fleet package | Supplied local files; the data script also supports the `final-app` release if available |
 
-The QNN SDK files are Qualcomm's and can't be shared here, so you need your own copy of QAIRT 2.47.
+You need your own installation of QAIRT 2.47. A source clone alone does not include every model, test photo, and video needed for the demonstration.

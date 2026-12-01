@@ -21,7 +21,7 @@
 | Source | Used for |
 |---|---|
 | TRAQID (india-data.org, GitHub: omkathalkar/TRAQID) | Training, validation and test (stratified 70 / 15 / 15 split, 1,977 test pairs) |
-| Our own drive, 19 Nov 2026 | Testing: two phone videos, dashcam GPS, Air Node (PM2.5 / temperature / humidity, 1 reading / s). The per-second table is in `Code/Aqi app/tools/drive_data`; the videos are on the release page. |
+| Our own drive, 19 Nov 2026 | Testing: two phone videos, dashcam GPS, Air Node (PM2.5 / temperature / humidity, 1 reading / s). The per-second table is in `Code/Final AQI app/tools/drive_data`; the videos are supplied separately. |
 | CPCB National AQI | The six classes (Good to Severe) and how PM2.5 maps to them |
 | OpenStreetMap | Map tiles for the city-map website and the route pictures |
 

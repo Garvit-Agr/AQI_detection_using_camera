@@ -23,7 +23,7 @@ buses read there. The side list shows each bus's class, the same as on its scree
 
 ## Run the demo yourself
 
-Follow [`../Code/Aqi app/setup.md`](<../Code/Aqi app/setup.md>), then on the QIDK:
+Follow [`../Code/Final AQI app/setup.md`](<../Code/Final AQI app/setup.md>), then on the QIDK:
 1. Model Testing → Transformer + ML → Benchmark → NPU → Full load → Run.
 2. Drive mode.
 3. Server box → Fleet demo (with `python3 server.py` running on the laptop).

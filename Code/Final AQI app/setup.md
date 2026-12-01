@@ -17,25 +17,32 @@ These steps give you the same app, data and city map we showed in the end evalua
 
 ```bash
 git clone https://github.com/ESW-M26/esw-m26-8_primeteam.git
-cd "esw-m26-8_primeteam/Code/Aqi app"
+cd "esw-m26-8_primeteam/Code/Final AQI app"
 ```
 
-## 2. Fetch the dependencies
+## 2. Fetch dependencies and download the models
+
+Download the compiled models from **[Google Drive: Trained Models](https://drive.google.com/drive/folders/1Tde61SaITnDiSVzcqi9VKrKyjehBsaCA?usp=sharing)**. The combined archive is named `AQI_app_models.zip`.
+
+First prepare OpenCV and the Qualcomm runtime/native sources, using your installed QAIRT SDK:
 
 ```bash
 export QNN_SDK_ROOT=/path/to/qairt/2.47.0.260601
-./get_dependencies.sh
+./get_dependencies.sh --dependencies-only
+unzip -o "/path/to/AQI_app_models.zip" -d app/src/main/
 ```
 
 This puts in place:
 - the OpenCV SDK (`sdk/`)
 - the Qualcomm sample sources the native code compiles with, plus our one patch (`app/src/main/cpp/`)
 - the QNN runtime libraries (`app/src/main/jniLibs/arm64-v8a/`)
-- our compiled models from the `final-app` release
+- the compiled models from the downloaded archive
 
-If the download from GitHub fails, for example because you're not signed in to a private repository, open the
-repository's **Releases** page, download `aqi_models_jnilibs.zip` and `aqi_models_assets.zip` into a `downloads/`
-folder here, and run the script again.
+Check that the package matches the final app. It needs the model `.so` libraries, `qnn_*.bin` assets and matching post-processing files, including `trees_weather.bin`. An older archive without that file needs the current final asset package from the team.
+
+Alternatively, place `aqi_models_jnilibs.zip` and `aqi_models_assets.zip` in `downloads/` and run `./get_dependencies.sh` without the flag. That route uses existing local archives first and otherwise tries the `final-app` release.
+
+If a GitHub release download fails or the release is unavailable, use supplied local packages. The Drive link above is the model location; it does not guarantee availability of later drive videos and fleet packages.
 
 ## 3. Build and install
 
@@ -47,16 +54,29 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 You can also open this folder in Android Studio and press **Run**. If Gradle can't find the Android SDK, create
 `local.properties` with one line: `sdk.dir=/path/to/Android/Sdk`.
 
-## 4. Put our drive on the QIDK (Drive mode and Fleet demo)
+## 4. Install the benchmark images
+
+The test manifest is included in the app, but the PNGs must be installed separately. After opening the installed debug app once, run this from the prepared dataset directory containing `New_front` and `New_rear`:
+
+```bash
+cd "/path/to/prepared/TRAQID"
+adb shell run-as com.qcom.aistack_objdetect mkdir -p files
+tar -cf - New_front New_rear | adb shell run-as com.qcom.aistack_objdetect tar -xf - -C files
+```
+
+Filenames must match the `Image` IDs in `app/src/main/assets/test_split.csv`. This private storage is separate from the recorded-video location. Return to `Code/Final AQI app` before the next step.
+
+## 5. Put our drive on the QIDK (Drive mode and Fleet demo)
+
+Supply `drive_front.mp4`, `drive_rear.mp4` and `qidk_fleet_demo.zip` in `tools/downloads/`, then run:
 
 ```bash
 ./tools/push_data_to_qidk.sh
 ```
 
-This downloads `drive_front.mp4`, `drive_rear.mp4` and `qidk_fleet_demo.zip` from the release, if they aren't in
-`tools/downloads/` yet, and copies them, with the drive's per-second table, into the app's folder on the QIDK.
+This uses those local files first and tries the release if they are absent. It copies the videos and fleet data, with the drive's per-second table, into the app's folder on the QIDK. If the release is unavailable, obtain matching files from the team. Unrelated videos will not align with the plan.
 
-## 5. Start the city map on the laptop
+## 6. Start the city map on the laptop
 
 ```bash
 cd "../City AQI Server"
@@ -68,7 +88,7 @@ python3 server.py
 
 The map opens at `http://localhost:8765`.
 
-## 6. Use it
+## 7. Use it
 
 1. Open the app on the QIDK.
 2. **Model Testing:** choose Transformer + ML, Benchmark, NPU, Full load, then Run. It takes about 45 s and should
