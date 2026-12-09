@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain http is allowed: the city map server runs on the laptop (any local address) during development, and
+     ip-api.com (city-level location from the internet address) is only served over plain http.
+     For a real deployment the server must be https and this must go back to a list of named hosts. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

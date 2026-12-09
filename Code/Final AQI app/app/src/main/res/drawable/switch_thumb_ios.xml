@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- White knob of the iPhone switch, with a soft edge so it reads on the grey track -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="31dp" android:height="31dp">
+        <shape android:shape="oval">
+            <solid android:color="#00000000" />
+        </shape>
+    </item>
+    <item android:width="27dp" android:height="27dp" android:gravity="center" android:top="1dp">
+        <shape android:shape="oval">
+            <solid android:color="#1F000000" />
+        </shape>
+    </item>
+    <item android:width="27dp" android:height="27dp" android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="#FFFFFF" />
+        </shape>
+    </item>
+</layer-list>

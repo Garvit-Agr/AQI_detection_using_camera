@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="270" viewBox="0 0 1440 270" role="img" aria-labelledby="title description">
+  <title id="title">Final evaluation presentation and demo video</title>
+  <desc id="description">Open the shared Google Drive folder for PrimeTeam's final evaluation presentation and demo video.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14243e"/>
+      <stop offset="0.55" stop-color="#155d79"/>
+      <stop offset="1" stop-color="#087f83"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4adeb5"/>
+      <stop offset="0.55" stop-color="#5cc8ff"/>
+      <stop offset="1" stop-color="#c4b5fd"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="1436" height="266" rx="28" fill="url(#background)" stroke="#74d6e6" stroke-width="2"/>
+  <rect x="42" y="38" width="6" height="194" rx="3" fill="url(#accent)"/>
+  <circle cx="1352" cy="25" r="145" fill="#ffffff" opacity="0.035"/>
+  <circle cx="1392" cy="253" r="195" fill="#ffffff" opacity="0.035"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="76" y="65" font-size="17" font-weight="700" letter-spacing="3" fill="#86eadc">PRIMETEAM · FINAL EVALUATION</text>
+    <text x="76" y="120" font-size="43" font-weight="700" fill="#ffffff">Presentation + demo video</text>
+    <text x="76" y="157" font-size="22" fill="#d4ebf5">Watch the working system and view the final presentation.</text>
+    <text x="76" y="220" font-size="17" fill="#b8e5ed">drive.google.com/drive/folders/1FjdTpMGe1MSCraR38Dk70s321sVTyl4p</text>
+    <rect x="1103" y="94" width="271" height="63" rx="14" fill="#d4fff1"/>
+    <text x="1129" y="132" font-size="18" font-weight="700" fill="#103b47">OPEN GOOGLE DRIVE</text>
+    <path d="M1343 125h14m-5-5 5 5-5 5" fill="none" stroke="#103b47" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central AQI Server</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <main id="mapbox">
+    <canvas id="map"></canvas>
+    <div id="legend"></div>
+    <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Show the whole ride" title="Show the whole ride">⤢</button></div>
+    <div id="attrib">Map © OpenStreetMap contributors · 100 m blocks a bus drove through · click a block</div>
+    <div id="waiting">
+      <div class="spinner"></div>
+      <div class="big">Waiting for the fleet…</div>
+      <div class="muted">Open <b>Fleet demo</b> on the QIDK. It finds this server on the Wi-Fi by itself.</div>
+      <div class="addr" id="addr"></div>
+    </div>
+  </main>
+
+  <section id="bars">
+    <div class="chart"><h3>Speed <span class="legendline">x = bus</span></h3><canvas id="b_speed"></canvas></div>
+    <div class="chart"><h3>How sure <span class="legendline">x = bus</span></h3><canvas id="b_conf"></canvas></div>
+  </section>
+
+  <aside id="side">
+    <div id="conn" class="conn off">○ Waiting for the QIDK</div>
+    <div id="nodes"><div class="muted">No bus yet.</div></div>
+  </aside>
+</div>
+
+<div id="cellpage" class="hide" role="dialog" aria-label="Block details">
+  <div class="sheet">
+    <div class="head">
+      <div><div class="kicker">100 m BLOCK</div><div class="title" id="cp_title">–</div><div class="muted" id="cp_sub"></div></div>
+      <button id="cp_close" aria-label="Close">×</button>
+    </div>
+    <h2>Class over time <span class="small">one line per bus</span></h2>
+    <canvas id="cp_mem" class="cpgraph"></canvas>
+    <div id="cp_keys" class="keys"></div>
+    <div id="cp_facts" class="facts"></div>
+    <h2>Last readings</h2>
+    <div id="cp_last"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

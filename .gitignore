@@ -1,5 +1,61 @@
+# OS generated files
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
 
+<<<<<<< HEAD
 # Android build folders
 build/
 .gradle/
+=======
+# Android & Gradle
+*.iml
+.gradle/
+/local.properties
+local.properties
+.idea/
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+build/
+*/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Editor / IDE
+.vscode/
+*.swp
+*.swo
+
+# Large Binaries
+*.so
+*.bin
+*.data
+*.pth
+*.onnx
+Data/
+>>>>>>> esw/main

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coloured rounded square behind a row icon, like iOS Settings -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/ios_blue" />
+    <corners android:radius="8dp" />
+</shape>

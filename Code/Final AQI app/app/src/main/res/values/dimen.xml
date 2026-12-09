@@ -1,0 +1,4 @@
+<resources>
+    <!-- iOS-style thin separator line -->
+    <dimen name="hairline">1px</dimen>
+</resources>
